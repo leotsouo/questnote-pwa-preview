@@ -32,6 +32,7 @@ import { handleAchievementCheckAfterAction } from './achievementsView.js';
 import { renderCompanionSection } from './companionView.js';
 import { trackQuest, renderDailyBlessingSection, renderQuestPanel } from './dailyBlessingView.js';
 import { getAvailablePullsForSelectedPool } from './gachaView.js';
+import { renderLiteHome } from './liteHomeView.js';
 
 // Bound from src/ui.js by connectTaskListView() so this module never imports ui.js back.
 let PRIORITY_LABELS, formatDateTime, notifyBondUnlocks, onRefresh, renderAchievementStrip, renderBondHomeSection, renderHomeHub, setText, showToast, state;
@@ -51,7 +52,11 @@ export const taskListUi = {
 let habitActionBusy = false;
 export const expandedTaskIds = new Set();
 export const recentlyCompletedTaskIds = new Set();
-export async function handleHabitCompletion(action, id, card) {
+/**
+ * Completes or un-completes a habit with all its side effects. `notify`, when given, receives
+ * { completing, result, encounterGain } instead of the success toast (the lite home's status line).
+ */
+export async function handleHabitCompletion(action, id, card, notify = null) {
   if (habitActionBusy) return;
   const restoreFocus = card?.contains(document.activeElement);
   const view = card?.closest('.view');
@@ -72,15 +77,20 @@ export async function handleHabitCompletion(action, id, card) {
     if (completing) {
       const parts = [];
       const receipt = state.encounterEconomy?.dailyReceipt;
-      if (receipt?.source === 'habit' && receipt.sourceId === id && receipt.date !== encounterDateBefore) parts.push(`相遇碎片 +${receipt.amount}`);
+      const gotEncounter = receipt?.source === 'habit' && receipt.sourceId === id && receipt.date !== encounterDateBefore;
+      const encounterGain = gotEncounter ? receipt.amount : 0;
+      if (gotEncounter) parts.push(`相遇碎片 +${receipt.amount}`);
       if (result.stardustGiven > 0) parts.push(`星塵 +${result.stardustGiven}`);
       if (result.energyGiven > 0) parts.push(`冒險能量 +${result.energyGiven}`);
       if (result.bondGiven > 0) parts.push('親密度 +1');
-      showToast(parts.length ? `習慣完成！${parts.join('、')}`
+      if (notify) notify({ completing, result, encounterGain });
+      else showToast(parts.length ? `習慣完成！${parts.join('、')}`
         : result.stardustCapped ? '今日習慣星塵已達上限，仍已記錄完成。' : '習慣已記錄完成',
       result.stardustCapped && !parts.length ? 'warning' : 'success');
       if (result.bondGiven > 0) await notifyBondUnlocks(state.companion?.id);
       await handleAchievementCheckAfterAction();
+    } else if (notify) {
+      notify({ completing, result, encounterGain: 0 });
     } else {
       showToast('已取消今日完成', 'info');
     }
@@ -143,6 +153,7 @@ export function renderTasksView() {
       ? renderSmartListDetail(tasks, taskListUi.activeSmartListId, today)
       : renderSmartListHub(tasks, today);
   }
+  renderLiteHome();
   syncSeniorPresentation();
 }
 

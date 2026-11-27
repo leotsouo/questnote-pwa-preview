@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "artifactId": "d6b92623e5dd95b0d52621077aded3ea825664e890146c8af029483bbbacb5b4",
-  "sourceCommit": "60d9b057bf41b23d03c4b9af1b267a95d4c7e89c",
+  "artifactId": "2a6dd4eda7d03d54c335398341c473445301a5760b77e75b2bfcd56d2788add4",
+  "sourceCommit": "29c67f1ff6fceb19ff519d80b9930a9d443d1658",
   "profile": {
     "schemaVersion": 1,
     "profile": "preview",
-    "artifactId": "d6b92623e5dd95b0d52621077aded3ea825664e890146c8af029483bbbacb5b4",
-    "sourceCommit": "60d9b057bf41b23d03c4b9af1b267a95d4c7e89c",
+    "artifactId": "2a6dd4eda7d03d54c335398341c473445301a5760b77e75b2bfcd56d2788add4",
+    "sourceCommit": "29c67f1ff6fceb19ff519d80b9930a9d443d1658",
     "scopePath": "/questnote-pwa-preview/",
     "runtimeContentSchema": 1,
     "dbName": "QuestNotePreviewDB",
@@ -715,9 +715,9 @@
     "data/pets.json": "7b3b124f4bec86b058407bcb08b420d0cf205df6f36606dbf3182337394b84d6",
     "data/pools.json": "12fa2b0cf8f9542160e982016edfc81366025116217560feba3935129c134592",
     "data/titles.json": "ea884cd1a86ff66a8512ba8016632eaea57ee25d55db3cff2a3afac6dc602fcb",
-    "index.html": "7ac044e05e1a8e2a9732841d5279f1b7aae2b6f105ab89e3f8bd1aaea59cb1e9",
+    "index.html": "7f66d7f121df80ae061f5b10206a670e3ae47dc04b65f7ab921fe8ee63bdb7c7",
     "manifest.webmanifest": "0d4926dd0e36a6a2037d50fd3aa1220cfad95dc80714834aa5fb4150ced1c72b",
-    "service-worker.js": "ef455f3cbca2881fb3b1bad1f7c17b4a95551c5d717fbbf5e45a3f4720d205ca",
+    "service-worker.js": "586c1122815e457d0763850b0d6977c35512187e6a516833397b41135f4481ae",
     "src/achievementService.js": "9d2b24cb553d3ec084edf353b5be0da3a50c3b527175d0fb8ca3269f7af34ca9",
     "src/adventureHandbookService.js": "8ac72423649a5d786e10af713225add10802f02feb9a8ad24ab537b34e639f79",
     "src/app.js": "b277e1bb57269d727d94a5716ff3c51b7657444dd6208b29c3355aae3f9fcd5b",
@@ -791,6 +791,9 @@
     "src/invitationPresentation.js": "c70393d4d1b5b55e42409f611de8eb9a6841bb9515b9e5e3de92eb474f345757",
     "src/lionheart.css": "456ddb923dc626c5e2e4bd6bffa1dc0ca1a85a3579ae73c5abaaaa2d41724511",
     "src/lionheartScene.js": "891fb337b367df2a96ea208e92923ac026f2087dcf6d52125e973d9215282236",
+    "src/lite-home.css": "7a9e652272d49482855c87f056737c9c82207819f5cf47bfa7493f1a3fc3f7f0",
+    "src/liteHome.js": "87f4937b1b0ec9d13ede8b0e3ae6c03e8811888e9a5bf6b2fc903ad9d8dc79e4",
+    "src/liteHomeCore.js": "e9a284342f4b9a80970f5965cb2d006a4b02abd2f38443b1b010a497788ca503",
     "src/localArtPreview.js": "b8eb54d0f97c35874497752eb2b202c85ba03d3a14ac656d69810cb15c39edae",
     "src/loreService.js": "1ea30235cd11a9fb76be1d4dfe5574e2ddf989d57fc04a640370d92e46edb91c",
     "src/mailboxSchema.js": "89498e84f141cb13d6c277f07fc8c394cabc9d61872599c2f08b46b0da9e1065",
@@ -869,7 +872,7 @@
     "src/todayHabitsView.js": "5045029495d905c7252b142765c2ee8db884090011902fbfd9f0a448624bec4c",
     "src/twilightPresentation.js": "6d70ca746d3ff4f2436f000d9cb522f7377a763007d63e1bec6e0a591214eb83",
     "src/ui-polish.css": "eac13acfb68e2842ea865600f3b73ad9d5f4b729f46b774ad590aeeab4691fac",
-    "src/ui.js": "00d7e85a2533bcb816566024ae12b4e406d93754f5a6f9fc0fbc642fc1550f82",
+    "src/ui.js": "c47777b387ef2d15484d741ed99c8e1c0caa43913232d023baa469c1b7c82995",
     "src/ui/achievementsView.js": "dec046e707839a49d2c2d32c785e08235001e363e3b58fc77c6a81aefc93baf9",
     "src/ui/collectionView.js": "6ed87725bf8bdcf1cfcb8b527ee7cd0445bbe1bd0c0102879008e4eb0c31e4ca",
     "src/ui/companionView.js": "2502c98b16ab952c542816956ebc726230177e0fc62e509411041fd40dbb1aa5",
@@ -879,21 +882,22 @@
     "src/ui/gachaView.js": "e29b2f379aaada9d7a20a2ce8147c7a40e2e7ff7f8905abbdebf050847a4726e",
     "src/ui/habitsView.js": "7d04fa4d6892f54de5ff5a3fa948622f94365c13b141802ec64cc55bf1c4f8f0",
     "src/ui/handbookView.js": "bb9744d3d5bd3573a8965b22e0f2672177586959a16bbd63ab16d35bcee6c48b",
+    "src/ui/liteHomeView.js": "9d2d0076ddc3832054f78e37179a821d0752b1e43179164a5cf788c839f38b74",
     "src/ui/mailboxView.js": "ab29c2eed1d9013e46b08abc84a3c5103ef2e1d6b7ef55c89f456dd452d01e1b",
     "src/ui/modalHost.js": "6355305a252d354eca1abfd92a8b9cb43fa96ca034f087a2c58f9f1bf96aec3a",
     "src/ui/quickVoiceView.js": "1a2e90f717cf0acf1fd6497ccfcd0e149857f8d945617ae2108c83fcdf517f0c",
-    "src/ui/settingsView.js": "ed7eb94a4c10ac672aee20d917aa1d9c4716ea6bc6d258cea97cd71f2a8737c1",
+    "src/ui/settingsView.js": "6746b192133bf436fdb0d00e3e2f33fce01870ddc94a939329644e763ea989fe",
     "src/ui/taskFormView.js": "74504f4c6e0fac29cd4ec1456f84c108609829ec7d73c9508c95903e22b45b75",
-    "src/ui/taskListView.js": "fe318f1c17581d96e95c1af4ff853412d26d3f9eccbe389f62efaf88127955db",
+    "src/ui/taskListView.js": "f5595dbfaf795e41ba73e5e221cec18314445daeabbca50e3c93c60b35558452",
     "src/ui/webMigrationView.js": "396086dac4bb3501cbb902fef2d40ea068ac2d8acd73b385ca38560a4121f38c",
     "src/ui/weeklyReviewView.js": "75dfee3d4cb3cec1cd376144b45f5a46eca6b8b673a7279d84b1cda468ff1258",
     "src/ui/workshopView.js": "ac764c521436815acb3869351c00e69a10a7cbcd1c00aaeb5d5cca2f544b4dcc",
     "src/uiHelpers.js": "97e36e6f1b64b18e4453a94cec7f943990ff9fac3bff399ec268f7a89de0c9e4",
-    "src/uiSourceParts.js": "23cfc216edd6bde000a5e5a00b9604c4c0dcf6edd7f62ade18e4bae192a2e7bc",
+    "src/uiSourceParts.js": "6f32303bb65c4b09d9973226e57d029cf086915c68d54ffcfc14ec18480c8d08",
     "src/updateActivity.js": "2cb4d2e9f5b4a77b0e92cd2793e577578914cdc4a5f4c2aee3410838a22526b5",
     "src/updateController.js": "fcf45665a4ed9fa8dc8e14f719e65320ce2de90fe877cfa87245387cfafaa8e4",
     "src/updateProtocol.js": "df73542b7899fb473b91f913bc890463331fbb0832db56289f783c33e9d588a0",
-    "src/version.js": "a365f29196aa6e6aa9d4312f7e1127243f8f1af39311641f652355633e3484c8",
+    "src/version.js": "f10eefec113bdf88736301bb8cededcb990d994c55ce8cab47050b3e702ee91e",
     "src/webToAppMigration.js": "49aab60cdacd89e84f4ddbf42f0e04a62bd0f1c760ebfc0291d05509c1e23b11",
     "src/weekly-review.css": "540ee55a1d22b0c6dac9a9bf32930c855b168e5359f6f6e34382de3dc16628f1",
     "src/weeklyReviewService.js": "4e1681fd26d685cff09a929938c0a926adeb61dd602ef773997c03b19d45d25d",
@@ -3671,16 +3675,16 @@
       "bytes": 6060
     },
     "index.html": {
-      "sha256": "1621fa30163c410c349d4ee42c661b29142426180edc6c0cf43d01a0c1d537ae",
-      "bytes": 67924
+      "sha256": "a08afc124179a2ffb411ddadf2aee369d2d938d32163c50825e9d8c8156501fc",
+      "bytes": 70753
     },
     "manifest.webmanifest": {
       "sha256": "92eebd112db700add8829cda91380b117bcf4f4d91723ea899055ebde22caad0",
       "bytes": 869
     },
     "service-worker.js": {
-      "sha256": "0e025040a4f515e7a3c3c33d9844b0bff3f2a73b6ee6ab2293d349d15b8f2c64",
-      "bytes": 43209
+      "sha256": "90f6d5bc74ac4a3d3159c090ada148aef943275a23c02724ec8dad99e4b98da4",
+      "bytes": 43675
     },
     "src/achievementService.js": {
       "sha256": "9d2b24cb553d3ec084edf353b5be0da3a50c3b527175d0fb8ca3269f7af34ca9",
@@ -3974,6 +3978,18 @@
       "sha256": "891fb337b367df2a96ea208e92923ac026f2087dcf6d52125e973d9215282236",
       "bytes": 4879
     },
+    "src/lite-home.css": {
+      "sha256": "7a9e652272d49482855c87f056737c9c82207819f5cf47bfa7493f1a3fc3f7f0",
+      "bytes": 19775
+    },
+    "src/liteHome.js": {
+      "sha256": "87f4937b1b0ec9d13ede8b0e3ae6c03e8811888e9a5bf6b2fc903ad9d8dc79e4",
+      "bytes": 1374
+    },
+    "src/liteHomeCore.js": {
+      "sha256": "e9a284342f4b9a80970f5965cb2d006a4b02abd2f38443b1b010a497788ca503",
+      "bytes": 6246
+    },
     "src/localArtPreview.js": {
       "sha256": "b8eb54d0f97c35874497752eb2b202c85ba03d3a14ac656d69810cb15c39edae",
       "bytes": 984
@@ -4111,7 +4127,7 @@
       "bytes": 4800
     },
     "src/releaseProfile.js": {
-      "sha256": "78074b6030a5bb2ee8dc18bbed4ece37a23414a44e6812e6caf26d8a77b97a1a",
+      "sha256": "0202302044f97c9c57130206ac06213424df79e71fbd43bf473c56b95c2aa046",
       "bytes": 631
     },
     "src/reminder-settings.css": {
@@ -4287,8 +4303,8 @@
       "bytes": 19203
     },
     "src/ui.js": {
-      "sha256": "00d7e85a2533bcb816566024ae12b4e406d93754f5a6f9fc0fbc642fc1550f82",
-      "bytes": 76607
+      "sha256": "c47777b387ef2d15484d741ed99c8e1c0caa43913232d023baa469c1b7c82995",
+      "bytes": 77175
     },
     "src/ui/achievementsView.js": {
       "sha256": "dec046e707839a49d2c2d32c785e08235001e363e3b58fc77c6a81aefc93baf9",
@@ -4326,6 +4342,10 @@
       "sha256": "bb9744d3d5bd3573a8965b22e0f2672177586959a16bbd63ab16d35bcee6c48b",
       "bytes": 13395
     },
+    "src/ui/liteHomeView.js": {
+      "sha256": "9d2d0076ddc3832054f78e37179a821d0752b1e43179164a5cf788c839f38b74",
+      "bytes": 37975
+    },
     "src/ui/mailboxView.js": {
       "sha256": "ab29c2eed1d9013e46b08abc84a3c5103ef2e1d6b7ef55c89f456dd452d01e1b",
       "bytes": 27788
@@ -4339,16 +4359,16 @@
       "bytes": 6278
     },
     "src/ui/settingsView.js": {
-      "sha256": "ed7eb94a4c10ac672aee20d917aa1d9c4716ea6bc6d258cea97cd71f2a8737c1",
-      "bytes": 23315
+      "sha256": "6746b192133bf436fdb0d00e3e2f33fce01870ddc94a939329644e763ea989fe",
+      "bytes": 23482
     },
     "src/ui/taskFormView.js": {
       "sha256": "74504f4c6e0fac29cd4ec1456f84c108609829ec7d73c9508c95903e22b45b75",
       "bytes": 14424
     },
     "src/ui/taskListView.js": {
-      "sha256": "fe318f1c17581d96e95c1af4ff853412d26d3f9eccbe389f62efaf88127955db",
-      "bytes": 22417
+      "sha256": "f5595dbfaf795e41ba73e5e221cec18314445daeabbca50e3c93c60b35558452",
+      "bytes": 22963
     },
     "src/ui/webMigrationView.js": {
       "sha256": "396086dac4bb3501cbb902fef2d40ea068ac2d8acd73b385ca38560a4121f38c",
@@ -4367,8 +4387,8 @@
       "bytes": 2246
     },
     "src/uiSourceParts.js": {
-      "sha256": "23cfc216edd6bde000a5e5a00b9604c4c0dcf6edd7f62ade18e4bae192a2e7bc",
-      "bytes": 771
+      "sha256": "6f32303bb65c4b09d9973226e57d029cf086915c68d54ffcfc14ec18480c8d08",
+      "bytes": 799
     },
     "src/updateActivity.js": {
       "sha256": "2cb4d2e9f5b4a77b0e92cd2793e577578914cdc4a5f4c2aee3410838a22526b5",
@@ -4383,7 +4403,7 @@
       "bytes": 680
     },
     "src/version.js": {
-      "sha256": "a5cf5f8bdb6d5f15cea602b0517ebcde3670a95de650802e5fe0b5cfba6f3df3",
+      "sha256": "58391964a0e600802eff1afe0bc55a226476b6524506d82b7ce1c73394c153b4",
       "bytes": 1112
     },
     "src/webToAppMigration.js": {

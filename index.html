@@ -61,8 +61,9 @@
   <link rel="stylesheet" href="src/encounter-invitation.css">
   <link rel="stylesheet" href="src/weekly-review.css">
   <link rel="stylesheet" href="src/quick-voice.css">
+  <link rel="stylesheet" href="src/lite-home.css">
   <link rel="stylesheet" href="src/seniorMode.css">
-  <meta name="questnote-artifact" content="d6b92623e5dd95b0d52621077aded3ea825664e890146c8af029483bbbacb5b4">
+  <meta name="questnote-artifact" content="2a6dd4eda7d03d54c335398341c473445301a5760b77e75b2bfcd56d2788add4">
 </head>
 <body data-theme="default">
   <div id="app-loader" class="app-loader">
@@ -78,6 +79,27 @@
     </nav>
     <!-- 任務頁 -->
     <main id="view-tasks" class="view active">
+      <section id="lite-home" class="lh" aria-label="今天" tabindex="-1" hidden>
+        <div class="lh-strip" data-lh="strip"></div>
+        <div class="lh-notice" data-lh="notice"></div>
+        <div class="lh-list" data-lh="list"></div>
+        <div class="lh-dock" data-lh="dock">
+          <p class="lh-status-extra" id="lite-status-extra" data-lh="status-extra" role="status" aria-live="polite"></p>
+          <div class="lh-status" id="lite-status">
+            <p class="lh-status-text" id="lite-status-text" data-lh="status-text" role="status" aria-live="polite"></p>
+            <button type="button" class="lh-status-action" id="lite-status-action" data-lh="status-action" hidden></button>
+          </div>
+          <div class="lh-add-when" data-lh="add-when" role="group" aria-label="排到哪天" hidden>
+            <button type="button" class="lh-chip" data-lh="pick-tomorrow" aria-pressed="false">明天</button>
+            <label class="lh-chip lh-chip-date"><span>選日期</span><input type="date" data-lh="pick-date" aria-label="選日期"></label>
+          </div>
+          <div class="lh-add-row">
+            <input type="text" class="lh-add-input" id="lite-add-input" data-lh="add-input" placeholder="加一件事…" aria-label="加一件事" autocomplete="off" enterkeyhint="done" maxlength="200">
+            <button type="button" class="lh-add-go" data-lh="add" hidden>加入</button>
+            <button type="button" class="lh-mic" data-lh="voice" aria-label="用說的新增"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+          </div>
+        </div>
+      </section>
       <header id="senior-home-intro" class="senior-only senior-home-intro" hidden>
         <div class="senior-home-brand"><img src="assets/brand/questnote-icon-192.png" alt="" width="32" height="32"><span>QuestNote</span><span>易讀模式</span></div>
         <p id="senior-today-date"></p>
@@ -716,6 +738,17 @@
         <p id="reading-mode-description" class="settings-section-note">隨時可以切回一般模式。任務、夥伴、收藏與獎勵完全共用。</p>
         <p id="reading-mode-result" class="settings-section-note" role="status" aria-live="polite"></p>
         <button type="button" class="btn btn--ghost senior-only" data-senior-action="guide-restart" hidden>再練習一次新增與完成任務</button>
+      </section>
+
+      <section class="card settings-lite-home" id="lite-home-setting" aria-labelledby="lite-home-heading">
+        <h2 id="lite-home-heading" class="section-title">首頁樣式</h2>
+        <label class="settings-toggle" for="lite-home-toggle">
+          <span class="settings-toggle__text"><span class="settings-toggle__label">減法首頁（實驗）</span><span class="settings-toggle__desc">首頁只留今天要做的事、一行新增和你的夥伴。</span></span>
+          <input type="checkbox" id="lite-home-toggle" class="settings-toggle__input" role="switch" aria-describedby="lite-home-description">
+          <span class="settings-toggle__switch" aria-hidden="true"></span>
+        </label>
+        <p id="lite-home-description" class="settings-section-note">只影響這台裝置，只在預覽版提供。任務與獎勵不受影響，隨時可以切回原本的首頁。</p>
+        <p id="lite-home-senior-note" class="settings-section-note" hidden>易讀模式開啟時使用原本的首頁。</p>
       </section>
 
       <section class="card settings-font-size" aria-labelledby="font-size-heading">

@@ -1,0 +1,586 @@
+/*
+ * Lite home (spec: docs/lite-home-spec.md) — 「燈下的一頁」.
+ * Dark under the default theme, warm paper under sweet and twilight. Own palette (--lh-*), not theme tokens.
+ * One accent (lamp amber) that only means "act now / this is on". No cards, borders or shadows; the only
+ * gradient is the mask that melts the companion art into the page.
+ * Type scale (rem, follows the font-size setting): 1.875 date · 1.0625 row title and inputs · 0.9375 secondary · 0.8125 meta.
+ * Spacing on a 4px grid: 4 8 12 16 20 24 32 40. Page inset 20px. Rows 56px, check target 44px.
+ */
+
+/* ---------- Switching (the only rules outside #lite-home) ---------- */
+body:not([data-lite-home="on"]) #lite-home { display: none !important; }
+body[data-lite-home="on"] #view-tasks > :not(#lite-home) { display: none !important; }
+/* The view's entrance transform would make the fixed dock and backdrop follow the view for a moment. */
+body[data-lite-home="on"] #app #view-tasks.active { padding: 0; animation: none; }
+
+/* Settings card for the switch. */
+#lite-home-toggle:disabled + .settings-toggle__switch { opacity: 0.45; }
+.settings-lite-home .settings-toggle:has(#lite-home-toggle:disabled) { cursor: not-allowed; }
+
+/* ---------- Palette ---------- */
+body[data-lite-home="on"] {
+  /* Dark: a desk at night under one lamp. Ratios vs --lh-bg: ink 16.1, mute 7.4, accent 10.2; ink on accent 10.0. */
+  --lh-bg: #15130F;
+  --lh-surface: #221F1A;
+  --lh-ink: #F3EEE5;
+  --lh-mute: #ABA397;
+  --lh-line: #3A352D;
+  --lh-ring: #7A7265;
+  --lh-accent: #F4B53F;
+  --lh-accent-ink: #1B1405;
+}
+body[data-lite-home="on"] #lite-home {
+  --lh-pad: 20px;
+  --lh-font: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  color-scheme: dark;
+}
+body[data-lite-home="on"]:is([data-theme="sweet"], [data-theme="twilight"]) {
+  /* Light: warm paper. Ratios vs --lh-bg: ink 14.6, mute 5.8, accent 4.4; accent ink on accent 4.7. */
+  --lh-bg: #F8F2E7;
+  --lh-surface: #ECE3D2;
+  --lh-ink: #251F17;
+  --lh-mute: #665D50;
+  --lh-line: #DCD1BD;
+  --lh-ring: #857A69;
+  --lh-accent: #A65F00;
+  --lh-accent-ink: #FFF9EE;
+}
+body[data-lite-home="on"]:is([data-theme="sweet"], [data-theme="twilight"]) #lite-home { color-scheme: light; }
+
+/* ---------- Page ---------- */
+body[data-lite-home="on"] #lite-home {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: var(--lh-ink);
+  font-family: var(--lh-font);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Paints the whole viewport, including the safe area and the space beside a 430px column on wide screens. */
+body[data-lite-home="on"] #lite-home::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--lh-bg);
+}
+body[data-lite-home="on"] #lite-home:focus { outline: none; }
+body[data-lite-home="on"] #lite-home [hidden] { display: none !important; }
+body[data-lite-home="on"] #lite-home :is(button, input, textarea) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: normal;
+}
+body[data-lite-home="on"] #lite-home button { cursor: pointer; }
+body[data-lite-home="on"] #lite-home :focus-visible {
+  outline: 2px solid var(--lh-accent);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ---------- Companion strip (about 120px) ---------- */
+body[data-lite-home="on"] #lite-home .lh-strip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 124px;
+  padding: 20px var(--lh-pad) 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+body[data-lite-home="on"] #lite-home .lh-art {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+  width: 58%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  pointer-events: none;
+  /* Fully transparent exactly at the left edge, so the image box leaves no seam. One gradient, no mask-composite. */
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 22%, #000 62%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.35) 22%, #000 62%);
+  transform-origin: 60% 90%;
+}
+/* The bottom fade is a page-coloured overlay after the art (it reaches the page colour exactly at the bottom edge). */
+body[data-lite-home="on"] #lite-home .lh-strip::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: -1;
+  height: 70%;
+  background: linear-gradient(to bottom, transparent 0%, var(--lh-bg) 100%);
+  pointer-events: none;
+}
+/* Dark artwork is heavy on warm paper. */
+body[data-lite-home="on"]:is([data-theme="sweet"], [data-theme="twilight"]) #lite-home .lh-art { opacity: 0.8; }
+body[data-lite-home="on"] #lite-home .lh-art.is-reacting { animation: lh-react 0.7s cubic-bezier(0.3, 0.7, 0.4, 1); }
+@keyframes lh-react {
+  30% { transform: translateY(-6px) scale(1.03); }
+  60% { transform: translateY(1px) scale(0.995); }
+}
+body[data-lite-home="on"] #lite-home .lh-strip-text {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  max-width: 64%;
+  min-width: 0;
+}
+body[data-lite-home="on"] #lite-home .lh-date {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+body[data-lite-home="on"] #lite-home .lh-day {
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+body[data-lite-home="on"] #lite-home .lh-weekday { color: var(--lh-mute); font-size: 0.9375rem; }
+body[data-lite-home="on"] #lite-home .lh-pet {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 0 -8px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+}
+body[data-lite-home="on"] #lite-home .lh-pet-name { font-size: 0.9375rem; font-weight: 600; line-height: 1.4; }
+body[data-lite-home="on"] #lite-home .lh-line {
+  display: -webkit-box;
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  color: var(--lh-mute);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+body[data-lite-home="on"] #lite-home .lh-chevron { margin-left: 4px; color: var(--lh-mute); font-weight: 400; }
+body[data-lite-home="on"] #lite-home .lh-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--lh-ring);
+  text-underline-offset: 4px;
+}
+body[data-lite-home="on"] #lite-home .lh-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 12px 0 8px;
+}
+body[data-lite-home="on"] #lite-home .lh-progress-track {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--lh-line);
+}
+body[data-lite-home="on"] #lite-home .lh-progress-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--lh-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+body[data-lite-home="on"] #lite-home .lh-progress-num {
+  flex: none;
+  color: var(--lh-mute);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Mailbox notice (only when there is something new) ---------- */
+body[data-lite-home="on"] #lite-home .lh-notice:empty { display: none; }
+body[data-lite-home="on"] #lite-home .lh-notice { padding: 0 var(--lh-pad); }
+body[data-lite-home="on"] #lite-home .lh-mail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--lh-line);
+  background: none;
+  font-size: 0.9375rem;
+  text-align: left;
+}
+body[data-lite-home="on"] #lite-home .lh-mail-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lh-accent);
+}
+body[data-lite-home="on"] #lite-home .lh-mail .lh-chevron { margin-left: auto; }
+
+/* ---------- List ---------- */
+body[data-lite-home="on"] #lite-home .lh-list {
+  padding: 8px var(--lh-pad) calc(var(--lh-dock-h, 160px) + 8px);
+}
+body[data-lite-home="on"] #lite-home .lh-rows { margin: 0; padding: 0; list-style: none; }
+body[data-lite-home="on"] #lite-home .lh-row {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  min-height: 56px;
+  border-bottom: 1px solid var(--lh-line);
+}
+body[data-lite-home="on"] #lite-home .lh-check {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+body[data-lite-home="on"] #lite-home .lh-check:disabled { cursor: default; }
+body[data-lite-home="on"] #lite-home .lh-dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--lh-ring);
+  border-radius: 50%;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+body[data-lite-home="on"] #lite-home .lh-check:hover .lh-dot { border-color: var(--lh-ink); }
+body[data-lite-home="on"] #lite-home .lh-check:active .lh-dot { transform: scale(0.9); }
+body[data-lite-home="on"] #lite-home .lh-dot svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--lh-accent-ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 0.24s ease 0.08s;
+}
+body[data-lite-home="on"] #lite-home .lh-row.is-done .lh-dot { border-color: var(--lh-accent); background: var(--lh-accent); }
+body[data-lite-home="on"] #lite-home .lh-row.is-done .lh-dot svg { stroke-dashoffset: 0; }
+body[data-lite-home="on"] #lite-home .lh-title {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  text-align: left;
+  overflow-wrap: anywhere;
+  text-decoration: line-through;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1.5px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+body[data-lite-home="on"] #lite-home .lh-row.is-done .lh-title { color: var(--lh-mute); text-decoration-color: currentColor; }
+body[data-lite-home="on"] #lite-home .lh-row.is-open .lh-title { font-weight: 600; }
+body[data-lite-home="on"] #lite-home .lh-mark {
+  color: var(--lh-mute);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+body[data-lite-home="on"] #lite-home .lh-mark.is-overdue { color: var(--lh-ink); font-weight: 600; }
+body[data-lite-home="on"] #lite-home .lh-mark.is-overdue::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 6px 2px 0;
+  background: currentColor;
+  vertical-align: middle;
+}
+
+/* ---------- Empty and all-done ---------- */
+body[data-lite-home="on"] #lite-home .lh-empty {
+  margin: 40px 0 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+body[data-lite-home="on"] #lite-home .lh-empty-hint { margin: 8px 0 0; color: var(--lh-mute); font-size: 0.9375rem; }
+
+/* ---------- Done ---------- */
+body[data-lite-home="on"] #lite-home .lh-done { margin-top: 24px; }
+body[data-lite-home="on"] #lite-home .lh-done summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--lh-mute);
+  font-size: 0.9375rem;
+  list-style: none;
+  cursor: pointer;
+}
+body[data-lite-home="on"] #lite-home .lh-done summary::-webkit-details-marker { display: none; }
+body[data-lite-home="on"] #lite-home .lh-done summary::before { content: "▸"; font-size: 0.75rem; transition: transform 0.2s ease; }
+body[data-lite-home="on"] #lite-home .lh-done[open] summary::before { transform: rotate(90deg); }
+
+/* ---------- Editor ---------- */
+body[data-lite-home="on"] #lite-home .lh-editor {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  padding: 4px 0 24px 34px;
+}
+body[data-lite-home="on"] #lite-home .lh-field { display: grid; gap: 8px; min-width: 0; }
+body[data-lite-home="on"] #lite-home .lh-label { color: var(--lh-mute); font-size: 0.8125rem; }
+body[data-lite-home="on"] #lite-home .lh-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--lh-surface);
+  font-size: 1rem;
+}
+body[data-lite-home="on"] #lite-home textarea.lh-input { resize: vertical; line-height: 1.5; }
+body[data-lite-home="on"] #lite-home :is(.lh-input, .lh-add-input)::placeholder { color: var(--lh-mute); opacity: 1; }
+body[data-lite-home="on"] #lite-home :is(.lh-input, .lh-add-input):focus-visible { outline-offset: -2px; border-radius: 12px; }
+body[data-lite-home="on"] #lite-home .lh-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+body[data-lite-home="on"] #lite-home .lh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lh-surface);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+body[data-lite-home="on"] #lite-home .lh-chip:is([aria-pressed="true"], .is-on) { background: var(--lh-accent); color: var(--lh-accent-ink); font-weight: 700; }
+body[data-lite-home="on"] #lite-home .lh-chip:is([aria-pressed="true"], .is-on)::before { content: "✓"; }
+body[data-lite-home="on"] #lite-home .lh-chip-date { position: relative; }
+/* The native date field stays in the label (keyboard and screen readers reach it) but is visually the chip. */
+body[data-lite-home="on"] #lite-home .lh-chip-date input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+body[data-lite-home="on"] #lite-home .lh-chip-date:focus-within { outline: 2px solid var(--lh-accent); outline-offset: 2px; }
+body[data-lite-home="on"] #lite-home .lh-subs { display: grid; margin: 0; padding: 0; list-style: none; }
+body[data-lite-home="on"] #lite-home .lh-sub { display: flex; align-items: center; gap: 8px; min-width: 0; }
+body[data-lite-home="on"] #lite-home .lh-sub-label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+body[data-lite-home="on"] #lite-home .lh-sub-label input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--lh-accent); }
+body[data-lite-home="on"] #lite-home .lh-sub-label input:checked + span { color: var(--lh-mute); text-decoration: line-through; }
+body[data-lite-home="on"] #lite-home .lh-sub-remove {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--lh-mute);
+  font-size: 1.25rem;
+}
+body[data-lite-home="on"] #lite-home .lh-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+}
+body[data-lite-home="on"] #lite-home .lh-editor-actions .lh-button { margin-left: auto; }
+body[data-lite-home="on"] #lite-home .lh-text-button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-decoration-color: var(--lh-ring);
+  text-underline-offset: 4px;
+}
+body[data-lite-home="on"] #lite-home .lh-button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--lh-surface);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* ---------- Dock: status line + quick add, fixed above the bottom navigation ---------- */
+body[data-lite-home="on"] #lite-home .lh-dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-height) + var(--safe-bottom));
+  z-index: 90;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 430px;
+  padding: 4px var(--lh-pad) 12px;
+  border-top: 1px solid var(--lh-line);
+  background: var(--lh-bg);
+  transform: translateX(-50%);
+}
+body[data-lite-home="on"] #lite-home .lh-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+body[data-lite-home="on"] #lite-home .lh-status.has-text { min-height: 44px; }
+body[data-lite-home="on"] #lite-home .lh-status-text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--lh-mute);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+body[data-lite-home="on"] #lite-home .lh-status.is-error .lh-status-text { color: var(--lh-ink); font-weight: 600; }
+/* Messages that arrive while 復原 is live. Empty, it leaves the dock's flow but stays a live region. */
+body[data-lite-home="on"] #lite-home .lh-status-extra {
+  margin: 0;
+  padding-top: 8px;
+  color: var(--lh-mute);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+body[data-lite-home="on"] #lite-home .lh-status-extra:empty { position: absolute; }
+body[data-lite-home="on"] #lite-home .lh-status-extra.is-error { color: var(--lh-ink); font-weight: 600; }
+body[data-lite-home="on"] #lite-home .lh-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+body[data-lite-home="on"] #lite-home .lh-status-action {
+  flex: none;
+  min-height: 44px;
+  margin-right: -6px;
+  padding: 0 14px;
+  /* A transparent border keeps a 44px hit area around a quieter 32px pill. */
+  border: 6px solid transparent;
+  border-radius: 999px;
+  background: var(--lh-accent);
+  background-clip: padding-box;
+  color: var(--lh-accent-ink);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+body[data-lite-home="on"] #lite-home .lh-add-when { display: flex; flex-wrap: wrap; gap: 8px; }
+body[data-lite-home="on"] #lite-home .lh-add-row { display: flex; gap: 8px; min-width: 0; }
+body[data-lite-home="on"] #lite-home .lh-add-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--lh-surface);
+  font-size: 1.0625rem;
+  transition: background-color 0.15s ease;
+}
+body[data-lite-home="on"] #lite-home .lh-add-input:focus { outline: 2px solid var(--lh-accent); outline-offset: -2px; }
+body[data-lite-home="on"] #lite-home .lh-add-go {
+  flex: none;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--lh-accent);
+  color: var(--lh-accent-ink);
+  font-size: 1rem;
+  font-weight: 700;
+}
+body[data-lite-home="on"] #lite-home .lh-mic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--lh-ink);
+}
+body[data-lite-home="on"] #lite-home .lh-mic svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+/* ---------- Bottom navigation: recoloured only while the lite home is the visible view ---------- */
+/* Without :has() support the nav simply keeps its theme colours. */
+@supports selector(:has(*)) {
+  body[data-lite-home="on"]:has(#view-tasks.active) .bottom-nav {
+    background: var(--lh-bg);
+    border-top-color: var(--lh-line);
+    box-shadow: none;
+  }
+  body[data-lite-home="on"]:has(#view-tasks.active) .bottom-nav .nav-item { color: var(--lh-mute); }
+  body[data-lite-home="on"]:has(#view-tasks.active) .bottom-nav .nav-item.active {
+    color: var(--lh-ink);
+    background: var(--lh-surface);
+    border-color: var(--lh-line);
+  }
+}
+
+/* ---------- Reduced motion: everything happens at once ---------- */
+@media (prefers-reduced-motion: reduce) {
+  body[data-lite-home="on"] #lite-home *,
+  body[data-lite-home="on"] #lite-home *::before,
+  body[data-lite-home="on"] #lite-home *::after { animation: none !important; transition: none !important; }
+}
+body[data-lite-home="on"].reduce-motion #lite-home *,
+body[data-lite-home="on"].reduce-motion #lite-home *::before,
+body[data-lite-home="on"].reduce-motion #lite-home *::after { animation: none !important; transition: none !important; }

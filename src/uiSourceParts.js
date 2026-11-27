@@ -18,6 +18,7 @@ export const UI_SOURCE_PARTS = Object.freeze([
   'src/ui/companionView.js',
   'src/ui/taskFormView.js',
   'src/ui/quickVoiceView.js',
+  'src/ui/liteHomeView.js',
   'src/ui/taskListView.js',
   'src/ui/modalHost.js',
   'src/ui/weeklyReviewView.js',

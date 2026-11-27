@@ -207,6 +207,7 @@ import {
 } from './ui/companionView.js';
 import { connectTaskFormView, openTaskForm } from './ui/taskFormView.js';
 import { connectQuickVoiceView, openQuickVoice } from './ui/quickVoiceView.js';
+import { connectLiteHomeView, applyLiteHomeToDocument, isLiteHomeActive, liteNotify, renderLiteHomeSetting } from './ui/liteHomeView.js';
 import {
   connectTaskListView,
   taskListUi,
@@ -415,6 +416,11 @@ function openNicknameModal(petId) {
 export function showToast(message, type = 'info', duration = 2800) {
   seniorFeedback(message, type);
   if (isSeniorMode()) return;
+  // On the lite home the status line replaces toasts; other views and open modals keep the toast.
+  if (isLiteHomeActive() && getCurrentViewName() === 'tasks' && !isModalOpen()) {
+    liteNotify(message, type, duration);
+    return;
+  }
   const container = document.getElementById('toast-container');
   if (!container) return;
 
@@ -453,6 +459,7 @@ function connectViewModules() {
   connectTaskListView({ PRIORITY_LABELS, formatDateTime, notifyBondUnlocks, onRefresh, renderAchievementStrip, renderBondHomeSection, renderHomeHub, setText, showToast, state });
   connectTaskFormView({ closeModal, dismissModal, formatCategoryLabel, isTodayTaskViewMode, onRefresh, openModal, showToast, state });
   connectQuickVoiceView({ closeModal, onRefresh, openModal, showToast });
+  connectLiteHomeView({ handleHabitCompletion, notifyBondUnlocks, onRefresh, showBondLevelUpToast, state });
   connectCompanionView({ bondBadgeHtml, closeModal, isModalOpen, isTasksViewCurrent, notifyBondUnlocks, onRefresh, openModal, openPetImageViewer, openTeachingTarget, petDisplayName, petImageHtml, petOriginalNameHtml, showBondLevelUpToast, showToast, state });
   connectDailyBlessingView({ claimAllButtonHtml, closeModal, onRefresh, openModal, showToast, state, switchView });
   connectGachaView({ RARITY_LABELS, closeModal, collectionRenderGate, encounterActions, onRefresh, openModal, openNicknameModal, petImageHtml, renderGachaDailyBlessingEntry, setText, showToast, state, switchView });
@@ -460,7 +467,7 @@ function connectViewModules() {
   connectWorkshopView({ notifyBondUnlocks, onRefresh, petDisplayName, petImageHtml, showToast, state, switchView, trackQuest });
   connectHabitsView({ closeModal, formatCategoryLabel, onRefresh, openModal, showToast, state });
   connectExpeditionView({ claimAllButtonHtml, closeModal, formatDateTime, notifyBondUnlocks, onRefresh, openModal, petDisplayName, petImageHtml, petOriginalName, renderNavBadges, showToast, state, trackQuest });
-  connectSettingsView({ applyReduceMotionClass, applyTheme, notifyBondUnlocks, onRefresh, openConfirmModal, renderFontSizePickerState, renderThemePickerState, setText, showToast, state, switchView, uiDebugLog });
+  connectSettingsView({ applyReduceMotionClass, applyTheme, notifyBondUnlocks, onRefresh, openConfirmModal, renderFontSizePickerState, renderLiteHomeSetting, renderThemePickerState, setText, showToast, state, switchView, uiDebugLog });
   connectAchievementsView({ claimAllButtonHtml, closeModal, getCurrentViewName, isModalOpen, onAchievementCheck, onRefresh, openModal, renderNavBadges, showToast, state });
   connectMailboxView({ claimAllButtonHtml, renderSharedUI, showToast, state, switchView });
   connectWeeklyReviewView({ state, switchView });
@@ -521,6 +528,7 @@ export function initUI(appState, refreshCallback, achievementCheckCallback) {
     initSeniorModeController({ getState: () => state, navigate: switchView, addTask: openTaskForm,
       mailbox: openGlobalMailbox, refreshPresentation: () => { void renderAll(); },
       today: () => { taskListUi.taskViewMode = 'today'; taskListUi.activeSmartListId = null; taskListUi.taskCategoryFilter = 'all'; switchView('tasks'); renderTasksView(); syncSeniorPresentation(); } });
+    applyLiteHomeToDocument();
 
     document.getElementById('collection-filters')?.addEventListener('click', (e) => {
       const btn = e.target.closest('.filter-btn');
@@ -1521,6 +1529,7 @@ export async function renderAll() {
   applyFontSizeToDocument(state.userPreferences?.fontSize);
   applyReadingModeToDocument(state.userPreferences?.readingMode);
   applyReduceMotionClass(state.userPreferences?.reduceMotion ?? false);
+  applyLiteHomeToDocument();
   renderTasksView();
   renderGachaView();
   renderCollectionView();
