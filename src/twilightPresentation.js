@@ -14,8 +14,11 @@ const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (character
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 }[character]));
 
+// Dice for the casino row; questIcons.js has none. Same stroke style as the Lucide set.
+const DICE_ICON = '<span class="qn-icon twilight-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" /><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" /></svg></span>';
+
 export function twilightIcon(name) {
-  return questIcon(name);
+  return name === 'dice' ? DICE_ICON : questIcon(name);
 }
 
 /** A theme scene is never shown as an owned pet unless that actual pet is present. */
@@ -38,12 +41,13 @@ export function initTwilightChrome() {
     if (element && !element.querySelector('.twilight-icon')) element.insertAdjacentHTML('beforeend', twilightIcon(name));
   };
   const replace = (element, name) => { if (element) element.innerHTML = twilightIcon(name); };
-  const navIcons = { tasks: 'book', gacha: 'spark', collection: 'cards', expedition: 'compass', more: 'more' };
+  const navIcons = { tasks: 'book', gacha: 'spark', collection: 'cards', expedition: 'compass', more: 'more', partner: 'heart' };
   document.querySelectorAll('.nav-item').forEach((button) => add(button, navIcons[button.dataset.view]));
   document.querySelector('.nav-item.active')?.setAttribute('aria-current', 'page');
   const moreIcons = { share: 'share', guide: 'book', handbook: 'book', tasks: 'sun', achievements: 'award', habits: 'habit', workshop: 'workshop', settings: 'settings' };
+  const moreActionIcons = { 'open-mailbox': 'mail', 'daily-open-race': 'dice' };
   document.querySelectorAll('.more-menu-item').forEach((button) => {
-    replace(button.querySelector('.more-menu-icon'), button.hasAttribute('data-style-settings') ? 'palette' : button.hasAttribute('data-feedback-open') ? 'feedback' : moreIcons[button.dataset.goto]);
+    replace(button.querySelector('.more-menu-icon'), button.hasAttribute('data-style-settings') ? 'palette' : button.hasAttribute('data-feedback-open') ? 'feedback' : moreActionIcons[button.dataset.action] || moreIcons[button.dataset.goto]);
   });
   document.querySelectorAll('.home-hub__icon').forEach((button) => replace(button.querySelector('.home-hub__emoji'), { blessing: 'sun', quest: 'map', titles: 'award' }[button.dataset.hub]));
   replace(document.querySelector('.mailbox-entry-btn__icon'), 'mail');

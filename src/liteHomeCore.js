@@ -1,6 +1,6 @@
 /**
- * Pure logic for the lite home: quick-add parsing, today list composition, content split/join and
- * status texts. No DOM, no storage, no writes. Reuses the existing date and section helpers.
+ * Pure logic for the lite home: quick-add parsing, today list composition, content split/join,
+ * status texts, and the partner page's row words, notice and nav selection. No DOM, no storage, no writes. Reuses the existing date and section helpers.
  */
 import { isDemonFinalTask } from './demonFinalTaskCore.js';
 import { isCompletedToday as isHabitCompletedToday } from './habitService.js';
@@ -128,4 +128,46 @@ export function formatLiteDate(dateString) {
 export function formatShortDate(dateString) {
   const { month, day } = localParts(dateString);
   return `${month}月${day}日`;
+}
+
+/* ---------- Partner page (spec: docs/lite-partner-spec.md) ---------- */
+
+const isCount = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+
+/** 'away' | 'returned' | 'idle' from the unclaimed expedition record (null = none); '' when unknown. */
+export function expeditionPhase(expedition, now = Date.now()) {
+  if (expedition === undefined) return '';
+  if (!expedition || expedition.claimed) return 'idle';
+  const ends = new Date(expedition.endsAt).getTime();
+  if (!Number.isFinite(ends)) return '';
+  return now >= ends ? 'returned' : 'away';
+}
+
+/**
+ * One real word per row; a fact that could not be read leaves its word empty.
+ * @param {{ gacha?: { stardust: number, singleCost: number } | null, collection?: { owned: number, total: number } | null,
+ *   expedition?: object | null, workshop?: { canCraft: boolean } | null, achievements?: { claimable: number } | null, now?: number }} facts
+ */
+export function partnerRowWords({ gacha, collection, expedition, workshop, achievements, now = Date.now() } = {}) {
+  const phase = expeditionPhase(expedition, now);
+  return {
+    gacha: isCount(gacha?.stardust) && isCount(gacha?.singleCost) && gacha.singleCost > 0
+      ? (gacha.stardust >= gacha.singleCost ? '可以召喚' : '星塵還不夠') : '',
+    collection: isCount(collection?.owned) && isCount(collection?.total) && collection.total > 0
+      ? `${collection.owned} / ${collection.total}` : '',
+    expedition: { away: '探險中', returned: '有人回來了', idle: '隊伍待命' }[phase] || '',
+    workshop: typeof workshop?.canCraft === 'boolean' ? (workshop.canCraft ? '可以製作' : '材料還不夠') : '',
+    achievements: isCount(achievements?.claimable) ? (achievements.claimable > 0 ? '有可以領取的' : '慢慢來') : '',
+  };
+}
+
+/** At most one line, only when something can be done now. Today only: a returned expedition. It only navigates. */
+export function partnerNotice({ expedition, now = Date.now() } = {}) {
+  return expeditionPhase(expedition, now) === 'returned'
+    ? { text: '探險隊回來了', action: '去看看', goto: 'expedition' } : null;
+}
+
+/** Which of the two bottom entries is selected: 今天 only on the lite home itself, 夥伴 everywhere else. */
+export function liteNavTarget(viewName, dailyPeek = false) {
+  return viewName === 'tasks' && !dailyPeek ? 'tasks' : 'partner';
 }

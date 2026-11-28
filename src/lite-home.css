@@ -559,21 +559,165 @@ body[data-lite-home="on"] #lite-home .lh-mic {
 }
 body[data-lite-home="on"] #lite-home .lh-mic svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
-/* ---------- Bottom navigation: recoloured only while the lite home is the visible view ---------- */
-/* Without :has() support the nav simply keeps its theme colours. */
-@supports selector(:has(*)) {
-  body[data-lite-home="on"]:has(#view-tasks.active) .bottom-nav {
-    background: var(--lh-bg);
-    border-top-color: var(--lh-line);
-    box-shadow: none;
-  }
-  body[data-lite-home="on"]:has(#view-tasks.active) .bottom-nav .nav-item { color: var(--lh-mute); }
-  body[data-lite-home="on"]:has(#view-tasks.active) .bottom-nav .nav-item.active {
-    color: var(--lh-ink);
-    background: var(--lh-surface);
-    border-color: var(--lh-line);
-  }
+/* ---------- Bottom navigation: two entries (今天／夥伴), the same look on every view ---------- */
+body[data-lite-home="on"] .bottom-nav {
+  background: var(--lh-bg);
+  border-top-color: var(--lh-line);
+  box-shadow: none;
 }
+body[data-lite-home="on"] .bottom-nav .nav-item:is([data-view="gacha"], [data-view="collection"], [data-view="expedition"], [data-view="more"]) { display: none !important; }
+body[data-lite-home="on"] .bottom-nav .nav-item { color: var(--lh-mute); }
+body[data-lite-home="on"] .bottom-nav .nav-item.active {
+  color: var(--lh-ink);
+  background: var(--lh-surface);
+  border-color: var(--lh-line);
+}
+body[data-lite-home="on"] .bottom-nav .nav-item.active::before { background: var(--lh-accent); }
+
+/* No dots or badges while the lite home is on: 更多 rows and the 「每日」 hub tabs stay quiet (display only; the logic still runs). */
+body[data-lite-home="on"] .more-menu-badge,
+body[data-lite-home="on"] .home-hub__dot { display: none !important; }
+
+/* ---------- Partner page (spec: docs/lite-partner-spec.md) ---------- */
+/* Lite-only entries (nav item, 更多 rows and back): gone whenever the lite home is not active, incl. production and ios. */
+body:not([data-lite-home="on"]) .lite-only { display: none !important; }
+body[data-lite-home="on"] #app #view-partner.active { padding: 0; animation: none; }
+body[data-lite-home="on"] #view-partner {
+  --lh-pad: 20px;
+  --lh-font: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  position: relative;
+  min-width: 0;
+  padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + 24px);
+  color: var(--lh-ink);
+  font-family: var(--lh-font);
+  line-height: 1.5;
+  text-align: left;
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+body[data-lite-home="on"]:is([data-theme="sweet"], [data-theme="twilight"]) #view-partner { color-scheme: light; }
+body[data-lite-home="on"] #view-partner::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--lh-bg);
+}
+body[data-lite-home="on"] #view-partner [hidden] { display: none !important; }
+body[data-lite-home="on"] #view-partner button { font: inherit; color: inherit; letter-spacing: normal; cursor: pointer; }
+body[data-lite-home="on"] #view-partner :focus-visible { outline: 2px solid var(--lh-accent); outline-offset: 2px; border-radius: 8px; }
+body[data-lite-home="on"] #view-partner .lp-hero { display: grid; padding: 0 var(--lh-pad); }
+body[data-lite-home="on"] #view-partner .lp-art-button {
+  display: block;
+  width: calc(100% + 2 * var(--lh-pad));
+  height: min(40vh, 360px);
+  margin: 0 calc(-1 * var(--lh-pad));
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: hidden;
+}
+body[data-lite-home="on"] #view-partner .lp-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  /* The lower edge melts into the page, like the home strip. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+body[data-lite-home="on"]:is([data-theme="sweet"], [data-theme="twilight"]) #view-partner .lp-art { opacity: 0.85; }
+body[data-lite-home="on"] #view-partner .lp-letter {
+  display: grid;
+  place-items: center;
+  color: var(--lh-mute);
+  font-size: 4rem;
+  font-weight: 700;
+}
+body[data-lite-home="on"] #view-partner .lp-name {
+  margin: 4px 0 0;
+  color: var(--lh-ink);
+  font-size: 1.875rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+body[data-lite-home="on"] #view-partner .lp-bond { margin: 4px 0 0; color: var(--lh-mute); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+body[data-lite-home="on"] #view-partner .lp-hero-empty { display: grid; justify-items: start; gap: 4px; padding-top: 40px; }
+body[data-lite-home="on"] #view-partner .lp-link {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--lh-ring);
+  text-underline-offset: 4px;
+}
+body[data-lite-home="on"] #view-partner .lp-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  margin: 16px var(--lh-pad) 0;
+}
+body[data-lite-home="on"] #view-partner .lp-notice-text { flex: 1; min-width: 0; margin: 0; font-size: 1rem; font-weight: 600; }
+body[data-lite-home="on"] #view-partner .lp-notice-action {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lh-accent);
+  color: var(--lh-accent-ink);
+  font-weight: 700;
+}
+body[data-lite-home="on"] #view-partner .lp-rows { display: grid; margin-top: 16px; padding: 0 var(--lh-pad); }
+body[data-lite-home="on"] #view-partner .lp-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--lh-line);
+  background: none;
+  text-align: left;
+}
+body[data-lite-home="on"] #view-partner .lp-row-name { flex: 1; min-width: 0; font-size: 1.0625rem; }
+body[data-lite-home="on"] #view-partner .lp-row-word { flex: none; color: var(--lh-mute); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+body[data-lite-home="on"] #view-partner .lp-chevron { color: var(--lh-mute); }
+body[data-lite-home="on"] #view-partner .lp-row--quiet { min-height: 48px; border-bottom: 0; }
+body[data-lite-home="on"] #view-partner .lp-row--quiet .lp-row-name { color: var(--lh-mute); font-size: 0.9375rem; }
+
+/* 「‹ 夥伴」 on 更多 and 「‹ 更多」 on the 「每日」 screen. */
+body[data-lite-home="on"] .lp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  margin: -12px 0 4px -4px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  /* These two sit on theme surfaces (the 更多 header, the old hub), so they take the surface's own text colour. */
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- 「每日」 screen: the tasks view shows only #home-hub and a back bar ---------- */
+body[data-lite-home="on"][data-lite-peek="daily"] #view-tasks > #lite-home { display: none !important; }
+body[data-lite-home="on"][data-lite-peek="daily"] #view-tasks > #home-hub { display: block !important; }
+body[data-lite-home="on"][data-lite-peek="daily"] #view-tasks > #lite-peek-bar { display: flex !important; }
+body[data-lite-home="on"][data-lite-peek="daily"] #app #view-tasks.active { padding: 8px 16px calc(var(--nav-height) + var(--safe-bottom) + 24px); }
 
 /* ---------- Reduced motion: everything happens at once ---------- */
 @media (prefers-reduced-motion: reduce) {

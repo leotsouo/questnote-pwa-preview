@@ -1,12 +1,12 @@
 /**
- * QuestNote Service Worker — V3.18.0
+ * QuestNote Service Worker — V3.19.0
  * 快取 App Shell 與靜態資源，支援離線使用
  * data/global-mailbox.json 使用動態 Network First，不進 App Shell precache
  * 作者本機工具（mailbox publisher／pet series builder／summon preview）原始碼不得加入 App Shell precache
  * 寵物圖片不得加入 App Shell precache
  */
 
-const CACHE_NAME = 'questnote-preview-app-2a6dd4eda7d03d54c335398341c473445301a5760b77e75b2bfcd56d2788add4';
+const CACHE_NAME = 'questnote-preview-app-eb9b20fd83713461d6bf478cbb80a6e6afac2abe3bfdcb8961955c5772a5c7d9';
 const PET_IMAGE_CACHE = 'questnote-preview-pet-images-v1';
 const MAILBOX_RUNTIME_CACHE = 'questnote-preview-mailbox-runtime-v1';
 const MAILBOX_FETCH_TIMEOUT_MS = 7000;
@@ -40,8 +40,8 @@ self.addEventListener('notificationclick', (event) => {
 const BUILD_PROFILE = {
   "schemaVersion": 1,
   "profile": "preview",
-  "artifactId": "2a6dd4eda7d03d54c335398341c473445301a5760b77e75b2bfcd56d2788add4",
-  "sourceCommit": "29c67f1ff6fceb19ff519d80b9930a9d443d1658",
+  "artifactId": "eb9b20fd83713461d6bf478cbb80a6e6afac2abe3bfdcb8961955c5772a5c7d9",
+  "sourceCommit": "21eff6e7e4f11a9dbdb010ce7b30c6460d323f7a",
   "scopePath": "/questnote-pwa-preview/",
   "runtimeContentSchema": 1,
   "dbName": "QuestNotePreviewDB",
@@ -90,7 +90,7 @@ const PRECACHE_HASHES = {
   "data/pools.json": "4fd1cdc8674e5592b6b2256603bad59b5bf555650c482237eedb6a86b3867fcc",
   "data/releases/53f3cf3aea133c9186cbaf0396dfd54241d5fb0bb4debbf57601cd4d2c944046/catalog.json": "53f3cf3aea133c9186cbaf0396dfd54241d5fb0bb4debbf57601cd4d2c944046",
   "data/titles.json": "ea884cd1a86ff66a8512ba8016632eaea57ee25d55db3cff2a3afac6dc602fcb",
-  "index.html": "a08afc124179a2ffb411ddadf2aee369d2d938d32163c50825e9d8c8156501fc",
+  "index.html": "a78726935735fec9d435a2661f378d6b9907d0335b7dbf89ad0ca65529b36214",
   "manifest.webmanifest": "92eebd112db700add8829cda91380b117bcf4f4d91723ea899055ebde22caad0",
   "src/achievementService.js": "9d2b24cb553d3ec084edf353b5be0da3a50c3b527175d0fb8ca3269f7af34ca9",
   "src/adventureHandbookService.js": "8ac72423649a5d786e10af713225add10802f02feb9a8ad24ab537b34e639f79",
@@ -157,7 +157,7 @@ const PRECACHE_HASHES = {
   "src/guidedOnboardingService.js": "24ed20f8676617777321ebaab58913d447bd2b9dedfaded990fc44357ca1e1a0",
   "src/guidedPageTour.js": "ac30fe4bcb5b38f3774954f1505834a601382c08ba90852de57fddcd979b3048",
   "src/habitService.js": "89bf4738819a42ff90519b263f931742638d7ed5dfa473a20247c6cf39c7dc2a",
-  "src/healthCheckService.js": "42c3b262e721fe01dfdd539bcd17d5b8b1726ed4b3d86b131246059cb7d6d935",
+  "src/healthCheckService.js": "bcb340bbf0f265ae02ccabe17cf3ef3c41c7402629a423f1180686f3448fbb31",
   "src/honeylight-sugar.css": "45c4ac8a6949ef219dc8c66e598675342500111b0106b49293fcc0d363faccd8",
   "src/honeylightSugarScene.js": "eb6fb360fa1682afeb34eb1122ac9afacfa3409801562f1b4c2b23117c13c11d",
   "src/iconPresentation.js": "7968b5b39c17d4e912486df1fc912f93c9d368579ee6e16875ab069e53b46e2a",
@@ -165,9 +165,9 @@ const PRECACHE_HASHES = {
   "src/invitationPresentation.js": "c70393d4d1b5b55e42409f611de8eb9a6841bb9515b9e5e3de92eb474f345757",
   "src/lionheart.css": "456ddb923dc626c5e2e4bd6bffa1dc0ca1a85a3579ae73c5abaaaa2d41724511",
   "src/lionheartScene.js": "891fb337b367df2a96ea208e92923ac026f2087dcf6d52125e973d9215282236",
-  "src/lite-home.css": "7a9e652272d49482855c87f056737c9c82207819f5cf47bfa7493f1a3fc3f7f0",
+  "src/lite-home.css": "d8fe4e253bcf14ce0c39fd74e572fe35687f5100aef520f012a3346384676129",
   "src/liteHome.js": "87f4937b1b0ec9d13ede8b0e3ae6c03e8811888e9a5bf6b2fc903ad9d8dc79e4",
-  "src/liteHomeCore.js": "e9a284342f4b9a80970f5965cb2d006a4b02abd2f38443b1b010a497788ca503",
+  "src/liteHomeCore.js": "c3a2b5b07df98cee950fb21d083209cd884909829e5b1ddd240452ca582471dd",
   "src/localArtPreview.js": "b8eb54d0f97c35874497752eb2b202c85ba03d3a14ac656d69810cb15c39edae",
   "src/loreService.js": "1ea30235cd11a9fb76be1d4dfe5574e2ddf989d57fc04a640370d92e46edb91c",
   "src/mailboxSchema.js": "89498e84f141cb13d6c277f07fc8c394cabc9d61872599c2f08b46b0da9e1065",
@@ -202,7 +202,7 @@ const PRECACHE_HASHES = {
   "src/quick-voice.css": "4fc86edec4429047455cba3b07ea2e5e78ec0106e7aebe0365f0b9c08e802cd7",
   "src/quickVoice.js": "6e697259ae140f9f40492562729f3f81135e5e08ef1157542ab0a582be0ce665",
   "src/releaseCatalog.js": "a390a99ff3bd22630436819f9b9502e44db09cd5c4add9cb4c6d85f5093fdbd0",
-  "src/releaseProfile.js": "0202302044f97c9c57130206ac06213424df79e71fbd43bf473c56b95c2aa046",
+  "src/releaseProfile.js": "33a4b1b7db22ba27dff80b8312d654d640242a8bef41cd7dab455c93338e25da",
   "src/reminder-settings.css": "3332cd2d88fc7e6db264d4b5669ed43334fb48e0538629b0f15afbeeb5c6c88d",
   "src/reminderController.js": "0c31d1153a8dd7e4130c38f5a76eda041f641baf4fea0dc6742ca843f2d66369",
   "src/reminderRules.js": "33a762131288af03d1038797e79202954638a5d320c791d3c4f2ab0a4b301473",
@@ -244,9 +244,9 @@ const PRECACHE_HASHES = {
   "src/themeRegistry.js": "1a48b57e0204a71f8a18ae58d939a1a27ae394604544208c673e36c47ad4a90c",
   "src/themeTokens.css": "054866884d3a1ec208fa5ba7bb80231c52a89da169baae9a7a22e44217df31d5",
   "src/todayHabitsView.js": "5045029495d905c7252b142765c2ee8db884090011902fbfd9f0a448624bec4c",
-  "src/twilightPresentation.js": "6d70ca746d3ff4f2436f000d9cb522f7377a763007d63e1bec6e0a591214eb83",
+  "src/twilightPresentation.js": "2ceadb44752a8144ec54bc8550c15a8cf3e71d16a0fd56ba20a486aac23a80c7",
   "src/ui-polish.css": "eac13acfb68e2842ea865600f3b73ad9d5f4b729f46b774ad590aeeab4691fac",
-  "src/ui.js": "c47777b387ef2d15484d741ed99c8e1c0caa43913232d023baa469c1b7c82995",
+  "src/ui.js": "9d95fd699f74acd6083e8b8901473f4a77d97674708582099de4bb3dc814327f",
   "src/ui/achievementsView.js": "dec046e707839a49d2c2d32c785e08235001e363e3b58fc77c6a81aefc93baf9",
   "src/ui/collectionView.js": "6ed87725bf8bdcf1cfcb8b527ee7cd0445bbe1bd0c0102879008e4eb0c31e4ca",
   "src/ui/companionView.js": "2502c98b16ab952c542816956ebc726230177e0fc62e509411041fd40dbb1aa5",
@@ -257,6 +257,7 @@ const PRECACHE_HASHES = {
   "src/ui/habitsView.js": "7d04fa4d6892f54de5ff5a3fa948622f94365c13b141802ec64cc55bf1c4f8f0",
   "src/ui/handbookView.js": "bb9744d3d5bd3573a8965b22e0f2672177586959a16bbd63ab16d35bcee6c48b",
   "src/ui/liteHomeView.js": "9d2d0076ddc3832054f78e37179a821d0752b1e43179164a5cf788c839f38b74",
+  "src/ui/litePartnerView.js": "2661bc1a33029666f93195a96d306d2882ff0f445d67066b9820669a72b45e2b",
   "src/ui/mailboxView.js": "ab29c2eed1d9013e46b08abc84a3c5103ef2e1d6b7ef55c89f456dd452d01e1b",
   "src/ui/modalHost.js": "6355305a252d354eca1abfd92a8b9cb43fa96ca034f087a2c58f9f1bf96aec3a",
   "src/ui/quickVoiceView.js": "1a2e90f717cf0acf1fd6497ccfcd0e149857f8d945617ae2108c83fcdf517f0c",
@@ -267,11 +268,11 @@ const PRECACHE_HASHES = {
   "src/ui/weeklyReviewView.js": "75dfee3d4cb3cec1cd376144b45f5a46eca6b8b673a7279d84b1cda468ff1258",
   "src/ui/workshopView.js": "ac764c521436815acb3869351c00e69a10a7cbcd1c00aaeb5d5cca2f544b4dcc",
   "src/uiHelpers.js": "97e36e6f1b64b18e4453a94cec7f943990ff9fac3bff399ec268f7a89de0c9e4",
-  "src/uiSourceParts.js": "6f32303bb65c4b09d9973226e57d029cf086915c68d54ffcfc14ec18480c8d08",
+  "src/uiSourceParts.js": "9e7ddbb57ad1a978797a76899e92ffb4120c10514db50e08d7f59e6bdde16925",
   "src/updateActivity.js": "2cb4d2e9f5b4a77b0e92cd2793e577578914cdc4a5f4c2aee3410838a22526b5",
   "src/updateController.js": "fcf45665a4ed9fa8dc8e14f719e65320ce2de90fe877cfa87245387cfafaa8e4",
   "src/updateProtocol.js": "df73542b7899fb473b91f913bc890463331fbb0832db56289f783c33e9d588a0",
-  "src/version.js": "58391964a0e600802eff1afe0bc55a226476b6524506d82b7ce1c73394c153b4",
+  "src/version.js": "2de3d9ed7b436c7d9c7e1ab901bb5b4878bd1dc823531e4b78f54d32a646122a",
   "src/webToAppMigration.js": "49aab60cdacd89e84f4ddbf42f0e04a62bd0f1c760ebfc0291d05509c1e23b11",
   "src/weekly-review.css": "540ee55a1d22b0c6dac9a9bf32930c855b168e5359f6f6e34382de3dc16628f1",
   "src/weeklyReviewService.js": "4e1681fd26d685cff09a929938c0a926adeb61dd602ef773997c03b19d45d25d",
@@ -489,6 +490,7 @@ const PRECACHE_URLS = [
   "src/ui/habitsView.js",
   "src/ui/handbookView.js",
   "src/ui/liteHomeView.js",
+  "src/ui/litePartnerView.js",
   "src/ui/mailboxView.js",
   "src/ui/modalHost.js",
   "src/ui/quickVoiceView.js",

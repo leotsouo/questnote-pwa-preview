@@ -2579,7 +2579,7 @@ async function checkAdventureHandbook() {
     throw new Error('switchView 未處理 handbook 子頁');
   }
   // 不新增底部導覽按鈕：nav-item 仍為 5 個主項
-  const navItemCount = (indexText.match(/class="nav-item[ "]/g) || []).length;
+  const navItemCount = (indexText.match(/class="nav-item(?![^"]*lite-only)[ "]/g) || []).length;
   if (navItemCount !== 5) {
     notes.push(`底部導覽項目數為 ${navItemCount}（預期 5，未新增手冊按鈕）`);
   }

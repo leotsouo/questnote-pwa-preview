@@ -63,7 +63,7 @@
   <link rel="stylesheet" href="src/quick-voice.css">
   <link rel="stylesheet" href="src/lite-home.css">
   <link rel="stylesheet" href="src/seniorMode.css">
-  <meta name="questnote-artifact" content="2a6dd4eda7d03d54c335398341c473445301a5760b77e75b2bfcd56d2788add4">
+  <meta name="questnote-artifact" content="eb9b20fd83713461d6bf478cbb80a6e6afac2abe3bfdcb8961955c5772a5c7d9">
 </head>
 <body data-theme="default">
   <div id="app-loader" class="app-loader">
@@ -178,6 +178,9 @@
       <section id="companion-section" class="companion-section"></section>
       <section id="bond-journey-home" class="bond-home-section normal-only" aria-label="夥伴故事與同行約定" hidden></section>
 
+      <nav id="lite-peek-bar" class="lp-peek-bar" aria-label="每日" hidden>
+        <button type="button" class="lp-back" id="lite-peek-back" aria-label="返回更多"><span aria-hidden="true">‹</span> 更多</button>
+      </nav>
       <section id="home-hub" class="home-hub normal-only" aria-label="首頁功能選單">
         <div class="home-hub__icons" role="tablist" aria-label="每日祝福、冒險任務、稱號">
           <button type="button" class="home-hub__icon" data-action="home-hub" data-hub="blessing" role="tab" aria-expanded="false" aria-label="每日祝福">
@@ -385,9 +388,24 @@
       <section id="expedition-pets" class="expedition-pets"></section>
     </main>
 
+    <!-- 夥伴頁（只在減法首頁啟用時可到達） -->
+    <main id="view-partner" class="view lp" aria-label="夥伴">
+      <div class="lp-hero" data-lh="partner-hero"></div>
+      <div class="lp-notice" data-lh="partner-notice" role="status" hidden></div>
+      <nav class="lp-rows" aria-label="夥伴的去處">
+        <button type="button" class="lp-row" data-lh-go="gacha"><span class="lp-row-name">召喚</span><span class="lp-row-word" data-lh-word="gacha"></span><span class="lp-chevron" aria-hidden="true">›</span></button>
+        <button type="button" class="lp-row" data-lh-go="collection"><span class="lp-row-name">圖鑑</span><span class="lp-row-word" data-lh-word="collection"></span><span class="lp-chevron" aria-hidden="true">›</span></button>
+        <button type="button" class="lp-row" data-lh-go="expedition"><span class="lp-row-name">探險</span><span class="lp-row-word" data-lh-word="expedition"></span><span class="lp-chevron" aria-hidden="true">›</span></button>
+        <button type="button" class="lp-row" data-lh-go="workshop"><span class="lp-row-name">工坊</span><span class="lp-row-word" data-lh-word="workshop"></span><span class="lp-chevron" aria-hidden="true">›</span></button>
+        <button type="button" class="lp-row" data-lh-go="achievements"><span class="lp-row-name">成就</span><span class="lp-row-word" data-lh-word="achievements"></span><span class="lp-chevron" aria-hidden="true">›</span></button>
+        <button type="button" class="lp-row lp-row--quiet" data-lh-go="more"><span class="lp-row-name">更多</span><span class="lp-chevron" aria-hidden="true">›</span></button>
+      </nav>
+    </main>
+
     <!-- 更多頁 -->
     <main id="view-more" class="view">
       <header class="page-header">
+        <button type="button" class="lp-back lite-only" data-goto="partner" aria-label="返回夥伴"><span aria-hidden="true">‹</span> 夥伴</button>
         <div class="page-header__inner">
           <h1 class="page-title">更多</h1>
           <p class="page-subtitle">日常功能、成長紀錄與 App 設定</p>
@@ -412,6 +430,22 @@
           </span>
           <span class="more-menu-badge" id="more-daily-blessing-badge" hidden aria-hidden="true"></span>
           <span class="more-menu-arrow">›</span>
+        </button>
+        <button class="more-menu-item lite-only" data-action="open-mailbox" data-lite-row="mailbox" type="button">
+          <span class="more-menu-icon" aria-hidden="true">📮</span>
+          <span class="more-menu-text">
+            <span class="more-menu-label">信箱</span>
+            <span class="more-menu-desc">公告與禮物</span>
+          </span>
+          <span class="more-menu-arrow" aria-hidden="true">›</span>
+        </button>
+        <button class="more-menu-item lite-only normal-only" data-action="daily-open-race" data-lite-row="casino" type="button" aria-haspopup="dialog">
+          <span class="more-menu-icon" aria-hidden="true">🎲</span>
+          <span class="more-menu-text">
+            <span class="more-menu-label">星辰賭場</span>
+            <span class="more-menu-desc">每天一場的小比賽</span>
+          </span>
+          <span class="more-menu-arrow" aria-hidden="true">›</span>
         </button>
         <button class="more-menu-item normal-only" data-goto="achievements" type="button">
           <span class="more-menu-icon">🏅</span>
@@ -1050,6 +1084,10 @@
       <button class="nav-item" data-view="more" aria-label="更多">
         <span class="nav-icon">⋯</span>
         <span class="nav-label">更多</span>
+      </button>
+      <button class="nav-item lite-only" data-view="partner" aria-label="夥伴">
+        <span class="nav-icon">🐾</span>
+        <span class="nav-label">夥伴</span>
       </button>
     </nav>
   </div>
