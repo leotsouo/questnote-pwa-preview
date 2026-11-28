@@ -171,3 +171,44 @@ export function partnerNotice({ expedition, now = Date.now() } = {}) {
 export function liteNavTarget(viewName, dailyPeek = false) {
   return viewName === 'tasks' && !dailyPeek ? 'tasks' : 'partner';
 }
+
+/* ---------- Collection page (spec: docs/lite-collection-spec.md) ---------- */
+
+const RARITIES = ['n', 'r', 'sr', 'ssr', 'ur'];
+
+/** Same key the old collection filters by series with. */
+export function petSeriesKey(pet) {
+  return (typeof pet?.seriesId === 'string' && pet.seriesId.trim()) ? pet.seriesId.trim() : 'legacy';
+}
+
+/**
+ * The one search box: a whole-string rarity filters by rarity, anything else is a substring of the name or the series name.
+ * A pet that is not met yet never matches by name (its name stays hidden), only by rarity or series.
+ */
+export function matchesCollectionQuery(pet, query, seriesName = '') {
+  const text = String(query ?? '').trim().toLowerCase();
+  if (!text) return true;
+  if (RARITIES.includes(text)) return String(pet?.rarity ?? '').toLowerCase() === text;
+  const fields = [seriesName];
+  if (pet?.owned) fields.push(pet.displayName, pet.name, pet.originalName, pet.nickname);
+  return fields.some((field) => typeof field === 'string' && field.toLowerCase().includes(text));
+}
+
+/** Keeps the collection's own order. `unmetTotal` ignores the query: it is the number the last row announces. */
+export function groupCollection(pets, query = '', seriesNames = {}) {
+  const list = Array.isArray(pets) ? pets : [];
+  const matches = (pet) => matchesCollectionQuery(pet, query, seriesNames[petSeriesKey(pet)] || '');
+  const metTotal = list.filter((pet) => pet?.owned).length;
+  return {
+    met: list.filter((pet) => pet?.owned && matches(pet)),
+    unmet: list.filter((pet) => pet && !pet.owned && matches(pet)),
+    metTotal, unmetTotal: list.length - metTotal, total: list.length,
+  };
+}
+
+/** The milestone row: null without data; `word` only when something can be claimed. */
+export function collectionMilestoneLine(summary) {
+  if (!isCount(summary?.total) || summary.total <= 0 || !isCount(summary?.metCount)) return null;
+  const claimable = isCount(summary.claimableCount) && summary.claimableCount > 0;
+  return { text: `里程碑 ${summary.metCount} / ${summary.total}`, word: claimable ? '有可以領取的' : '', claimable };
+}

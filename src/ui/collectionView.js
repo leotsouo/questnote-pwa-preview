@@ -20,11 +20,13 @@ import { trackUpdateActivity } from '../updateActivity.js';
 import { getGiftAffinityTags, GIFT_TAG_LABELS } from '../workshopService.js';
 
 // Bound from src/ui.js by connectCollectionView() so this module never imports ui.js back.
-let BOND_NEXT_UNLOCK, BOND_UNLOCK_ITEM_LABELS, bondBadgeHtml, claimAllButtonHtml, closeModal, collectionRenderGate, encounterActions, onRefresh, openModal, openNicknameModal, openPetFeedModal, openPetImageViewer, petDisplayName, petImageHtml, petNameBlockHtml, petOriginalName, setText, showToast, state, switchView;
+let BOND_NEXT_UNLOCK, BOND_UNLOCK_ITEM_LABELS, bondBadgeHtml, claimAllButtonHtml, closeModal, collectionRenderGate, encounterActions, isLiteHomeActive, onRefresh, openModal, openNicknameModal, openPetFeedModal, openPetImageViewer, petDisplayName, petImageHtml, petNameBlockHtml, petOriginalName, renderLiteCollection, setText, showToast, state, switchView;
 
 export function connectCollectionView(deps) {
-  ({ BOND_NEXT_UNLOCK, BOND_UNLOCK_ITEM_LABELS, bondBadgeHtml, claimAllButtonHtml, closeModal, collectionRenderGate, encounterActions, onRefresh, openModal, openNicknameModal, openPetFeedModal, openPetImageViewer, petDisplayName, petImageHtml, petNameBlockHtml, petOriginalName, setText, showToast, state, switchView } = deps);
+  ({ BOND_NEXT_UNLOCK, BOND_UNLOCK_ITEM_LABELS, bondBadgeHtml, claimAllButtonHtml, closeModal, collectionRenderGate, encounterActions, isLiteHomeActive, onRefresh, openModal, openNicknameModal, openPetFeedModal, openPetImageViewer, petDisplayName, petImageHtml, petNameBlockHtml, petOriginalName, renderLiteCollection, setText, showToast, state, switchView } = deps);
 }
+
+const liteHomeOn = () => typeof isLiteHomeActive === 'function' && isLiteHomeActive();
 
 let collectionFilter = 'all';
 let collectionSeriesFilter = 'all';
@@ -193,7 +195,7 @@ function collectionMilestoneCardHtml(item) {
 }
 
 export function renderCollectionMilestones() {
-  const panel = document.getElementById('encounter-collection-milestones') || document.getElementById('collection-milestones-panel');
+  const panel = (!liteHomeOn() && document.getElementById('encounter-collection-milestones')) || document.getElementById('collection-milestones-panel');
   if (!panel) return;
   const legacyPanel = document.getElementById('collection-milestones-panel');
   if (legacyPanel && legacyPanel !== panel) legacyPanel.replaceChildren();
@@ -275,8 +277,10 @@ function renderCollectionSeriesFilters() {
 }
 
 export function renderCollectionView() {
-  if (renderLocalIdentityView('collection', state, onRefresh, { switchView, openPetDetail: openPetDetailModal, openNickname: openNicknameModal })) { collectionRenderGate.clear(); return; }
-  if (renderEncounterView('collection', state, onRefresh, encounterActions())) { collectionRenderGate.clear(); return; }
+  // The lite page replaces the encounter surface; the old pieces below still render (hidden by CSS).
+  const liteOn = liteHomeOn();
+  if (!liteOn && renderLocalIdentityView('collection', state, onRefresh, { switchView, openPetDetail: openPetDetailModal, openNickname: openNicknameModal })) { collectionRenderGate.clear(); return; }
+  if (!liteOn && renderEncounterView('collection', state, onRefresh, encounterActions())) { collectionRenderGate.clear(); return; }
   renderCollectionProgressSummary();
   renderCollectionMilestones();
   renderCollectionSeriesFilters();
@@ -356,6 +360,7 @@ export function renderCollectionView() {
       }
     }
   }
+  renderLiteCollection?.();
   collectionRenderGate.clear();
 }
 

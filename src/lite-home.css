@@ -498,7 +498,8 @@ body[data-lite-home="on"] #lite-home .lh-status-extra {
 }
 body[data-lite-home="on"] #lite-home .lh-status-extra:empty { position: absolute; }
 body[data-lite-home="on"] #lite-home .lh-status-extra.is-error { color: var(--lh-ink); font-weight: 600; }
-body[data-lite-home="on"] #lite-home .lh-sr {
+body[data-lite-home="on"] #lite-home .lh-sr,
+body[data-lite-home="on"] #lite-collection .lh-sr {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -718,6 +719,173 @@ body[data-lite-home="on"][data-lite-peek="daily"] #view-tasks > #lite-home { dis
 body[data-lite-home="on"][data-lite-peek="daily"] #view-tasks > #home-hub { display: block !important; }
 body[data-lite-home="on"][data-lite-peek="daily"] #view-tasks > #lite-peek-bar { display: flex !important; }
 body[data-lite-home="on"][data-lite-peek="daily"] #app #view-tasks.active { padding: 8px 16px calc(var(--nav-height) + var(--safe-bottom) + 24px); }
+
+/* ---------- Collection page (spec: docs/lite-collection-spec.md) ---------- */
+/* Off: the static container stays out of the way. On: it shows alone, with the old milestone panel as the one other child. */
+body:not([data-lite-home="on"]) #lite-collection { display: none !important; }
+body[data-lite-home="on"] #view-collection > :not(#lite-collection):not(#collection-milestones-panel) { display: none !important; }
+body[data-lite-home="on"] #lite-collection:not(.is-ms-open) ~ #collection-milestones-panel { display: none !important; }
+body[data-lite-home="on"] #app #view-collection.active {
+  --lh-pad: 20px;
+  --lh-font: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 var(--lh-pad) calc(var(--nav-height) + var(--safe-bottom) + 24px);
+  animation: none;
+  color: var(--lh-ink);
+  font-family: var(--lh-font);
+  line-height: 1.5;
+  text-align: left;
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+body[data-lite-home="on"]:is([data-theme="sweet"], [data-theme="twilight"]) #app #view-collection.active { color-scheme: light; }
+body[data-lite-home="on"] #view-collection::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--lh-bg);
+}
+/* The container's two children join the view's column, so the old panel can sit between them. */
+body[data-lite-home="on"] #lite-collection { display: contents; }
+body[data-lite-home="on"] #lite-collection[hidden] { display: none !important; }
+body[data-lite-home="on"] #lite-collection .lc-head { order: 0; min-width: 0; }
+body[data-lite-home="on"] #app #view-collection > #collection-milestones-panel { order: 1; }
+body[data-lite-home="on"] #lite-collection .lc-body { order: 2; min-width: 0; }
+body[data-lite-home="on"] #lite-collection [hidden] { display: none !important; }
+body[data-lite-home="on"] #lite-collection :is(button, input) { font: inherit; color: inherit; letter-spacing: normal; }
+body[data-lite-home="on"] #lite-collection button { cursor: pointer; }
+body[data-lite-home="on"] #lite-collection :focus-visible { outline: 2px solid var(--lh-accent); outline-offset: 2px; border-radius: 8px; }
+body[data-lite-home="on"] #lite-collection .lc-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  margin: 4px 0 0 -4px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 600;
+}
+body[data-lite-home="on"] #lite-collection .lc-title { margin: 4px 0 0; color: var(--lh-ink); font-size: 1.875rem; font-weight: 700; line-height: 1.2; }
+body[data-lite-home="on"] #lite-collection .lc-count { margin: 4px 0 8px; color: var(--lh-mute); font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+body[data-lite-home="on"] #lite-collection .lc-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--lh-line);
+  background: none;
+  text-align: left;
+}
+body[data-lite-home="on"] #lite-collection .lc-row-name { flex: 1; min-width: 0; font-size: 1.0625rem; }
+body[data-lite-home="on"] #lite-collection .lc-row-word { flex: none; color: var(--lh-mute); font-size: 0.9375rem; }
+body[data-lite-home="on"] #lite-collection .lc-row-word.is-accent { color: var(--lh-accent); font-weight: 700; }
+body[data-lite-home="on"] #lite-collection .lc-chevron { color: var(--lh-mute); }
+body[data-lite-home="on"] #lite-collection .lc-search {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin: 16px 0 20px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--lh-surface);
+  font-size: 1rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+body[data-lite-home="on"] #lite-collection .lc-search::placeholder { color: var(--lh-mute); font-size: 0.875rem; opacity: 1; }
+body[data-lite-home="on"] #lite-collection .lc-search:focus-visible { outline-offset: -2px; border-radius: 12px; }
+body[data-lite-home="on"] #lite-collection .lc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 16px 12px;
+  margin: 0 0 20px;
+}
+body[data-lite-home="on"] #lite-collection .lc-row + .lc-grid,
+body[data-lite-home="on"] #lite-collection .lc-row + .lc-empty-text { margin-top: 16px; }
+body[data-lite-home="on"] #lite-collection .lc-cell {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+body[data-lite-home="on"] #lite-collection .lc-art {
+  display: block;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--lh-surface);
+}
+body[data-lite-home="on"] #lite-collection .lc-art :is(.pet-image-frame, .pet-img-wrap, .pet-img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+body[data-lite-home="on"] #lite-collection .lc-art img { object-fit: contain; }
+body[data-lite-home="on"] #lite-collection .lc-cell.is-unmet .lc-art { opacity: 0.85; }
+body[data-lite-home="on"] #lite-collection .lc-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; font-size: 0.8125rem; line-height: 1.35; }
+body[data-lite-home="on"] #lite-collection .lc-name-text { min-width: 0; overflow-wrap: anywhere; }
+body[data-lite-home="on"] #lite-collection .lc-cell.is-unmet .lc-name { color: var(--lh-mute); }
+body[data-lite-home="on"] #lite-collection .lc-mark { flex: none; color: var(--lh-accent); font-size: 0.75rem; font-weight: 700; }
+body[data-lite-home="on"] #lite-collection .lc-mark::before { content: "◆ "; }
+body[data-lite-home="on"] #lite-collection .lc-empty-text { margin: 0 0 8px; color: var(--lh-mute); font-size: 0.9375rem; }
+body[data-lite-home="on"] #lite-collection .lc-empty { display: grid; justify-items: start; gap: 4px; margin-bottom: 20px; }
+body[data-lite-home="on"] #lite-collection .lc-link {
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--lh-ring);
+  text-underline-offset: 4px;
+}
+/* An encounter surface left over from before the switch was on: the lite page still wins over its blanket hiding rule. */
+body[data-lite-home="on"] #app #view-collection:has(> .identity-surface) > #lite-collection:not([hidden]) { display: contents !important; }
+body[data-lite-home="on"] #app #view-collection:has(> .identity-surface) > #lite-collection.is-ms-open ~ #collection-milestones-panel { display: block !important; }
+/* The old milestone panel, shown through the row above: the page's own ink, its inner toggle replaced by our row. */
+body[data-lite-home="on"] #app #view-collection > #collection-milestones-panel {
+  margin: 0 0 8px;
+  padding: 8px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--lh-ink);
+}
+body[data-lite-home="on"] #collection-milestones-panel .collection-milestones-toggle { display: none; }
+body[data-lite-home="on"] #collection-milestones-panel .collection-milestone {
+  background: var(--lh-surface);
+  border-color: var(--lh-line);
+  color: var(--lh-ink);
+}
+body[data-lite-home="on"] #collection-milestones-panel .collection-milestone__title { color: var(--lh-ink); }
+body[data-lite-home="on"] #collection-milestones-panel :is(.collection-milestone__description, .collection-milestone__progress, .collection-milestone__progress span, .collection-milestone__status, .collection-milestone-empty, .collection-milestone-empty span) { color: var(--lh-mute); }
+body[data-lite-home="on"] #collection-milestones-panel .collection-milestone-filter { background: var(--lh-surface); border-color: var(--lh-line); color: var(--lh-ink); }
+body[data-lite-home="on"] #collection-milestones-panel .collection-milestone-filter.is-active { background: var(--lh-accent); border-color: var(--lh-accent); color: var(--lh-accent-ink); }
+body[data-lite-home="on"] #collection-milestones-panel .reward-claim-all { background: var(--lh-surface); border-color: var(--lh-line); color: var(--lh-ink); }
+body[data-lite-home="on"] #collection-milestones-panel .reward-claim-all__count { background: var(--lh-accent); color: var(--lh-accent-ink); }
+body[data-lite-home="on"] #collection-milestones-panel :is(.collection-milestone__claim, .collection-milestones-more) { background: var(--lh-accent); border-color: var(--lh-accent); color: var(--lh-accent-ink); }
 
 /* ---------- Reduced motion: everything happens at once ---------- */
 @media (prefers-reduced-motion: reduce) {

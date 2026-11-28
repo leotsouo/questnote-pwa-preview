@@ -207,6 +207,7 @@ import {
 } from './ui/companionView.js';
 import { connectTaskFormView, openTaskForm } from './ui/taskFormView.js';
 import { connectQuickVoiceView, openQuickVoice } from './ui/quickVoiceView.js';
+import { connectLiteCollectionView, liteCollectionModeChanged, renderLiteCollection } from './ui/liteCollectionView.js';
 import { connectLiteHomeView, applyLiteHomeToDocument, isLiteHomeActive, liteNotify, renderLiteHomeSetting } from './ui/liteHomeView.js';
 import {
   connectLitePartnerView, bindLitePartner, clearDailyPeek, isDailyPeekOpen, liteNavItem, openDailyPeek, renderLitePartner, syncPartnerBack,
@@ -467,7 +468,8 @@ function connectViewModules() {
   connectCompanionView({ bondBadgeHtml, closeModal, isModalOpen, isTasksViewCurrent, notifyBondUnlocks, onRefresh, openModal, openPetImageViewer, openTeachingTarget, petDisplayName, petImageHtml, petOriginalNameHtml, showBondLevelUpToast, showToast, state });
   connectDailyBlessingView({ claimAllButtonHtml, closeModal, onRefresh, openModal, showToast, state, switchView });
   connectGachaView({ RARITY_LABELS, closeModal, collectionRenderGate, encounterActions, onRefresh, openModal, openNicknameModal, petImageHtml, renderGachaDailyBlessingEntry, setText, showToast, state, switchView });
-  connectCollectionView({ BOND_NEXT_UNLOCK, BOND_UNLOCK_ITEM_LABELS, bondBadgeHtml, claimAllButtonHtml, closeModal, collectionRenderGate, encounterActions, onRefresh, openModal, openNicknameModal, openPetFeedModal, openPetImageViewer, petDisplayName, petImageHtml, petNameBlockHtml, petOriginalName, setText, showToast, state, switchView });
+  connectCollectionView({ BOND_NEXT_UNLOCK, BOND_UNLOCK_ITEM_LABELS, bondBadgeHtml, claimAllButtonHtml, closeModal, collectionRenderGate, encounterActions, isLiteHomeActive, onRefresh, openModal, openNicknameModal, openPetFeedModal, openPetImageViewer, petDisplayName, petImageHtml, petNameBlockHtml, petOriginalName, renderLiteCollection, setText, showToast, state, switchView });
+  connectLiteCollectionView({ petDisplayName, petImageHtml, renderCollectionView, state, switchView });
   connectWorkshopView({ notifyBondUnlocks, onRefresh, petDisplayName, petImageHtml, showToast, state, switchView, trackQuest });
   connectHabitsView({ closeModal, formatCategoryLabel, onRefresh, openModal, showToast, state });
   connectExpeditionView({ claimAllButtonHtml, closeModal, formatDateTime, notifyBondUnlocks, onRefresh, openModal, petDisplayName, petImageHtml, petOriginalName, renderNavBadges, showToast, state, trackQuest });
@@ -1311,7 +1313,11 @@ export function switchView(viewName) {
     renderHabitsView();
   }
 
-  if (viewName === 'collection') collectionRenderGate.flush(renderCollectionView);
+  if (viewName === 'collection') {
+    // The switch can flip while the gate is clean; the other renderer then has to draw the page.
+    const liteChanged = liteCollectionModeChanged();
+    if (!collectionRenderGate.flush(renderCollectionView) && liteChanged) renderCollectionView();
+  }
 
   if (viewName === 'workshop') {
     renderWorkshopView();
