@@ -59,11 +59,14 @@ import { handleAchievementCheckAfterAction } from './achievementsView.js';
 import { openPetDetailModal } from './collectionView.js';
 
 // Bound from src/ui.js by connectGachaView() so this module never imports ui.js back.
-let RARITY_LABELS, closeModal, collectionRenderGate, encounterActions, onRefresh, openModal, openNicknameModal, petImageHtml, renderGachaDailyBlessingEntry, setText, showToast, state, switchView;
+let RARITY_LABELS, closeModal, collectionRenderGate, encounterActions, isLiteHomeActive, onRefresh, openModal, openNicknameModal, petImageHtml, renderGachaDailyBlessingEntry, renderLiteGacha, setText, showToast, state, switchView;
 
 export function connectGachaView(deps) {
-  ({ RARITY_LABELS, closeModal, collectionRenderGate, encounterActions, onRefresh, openModal, openNicknameModal, petImageHtml, renderGachaDailyBlessingEntry, setText, showToast, state, switchView } = deps);
+  ({ RARITY_LABELS, closeModal, collectionRenderGate, encounterActions, isLiteHomeActive, onRefresh, openModal, openNicknameModal, petImageHtml, renderGachaDailyBlessingEntry, renderLiteGacha, setText, showToast, state, switchView } = deps);
 }
+
+/** Lite summon page (docs/lite-summon-spec.md): the old pieces below the encounter surface also render, hidden by CSS. */
+const liteHomeOn = () => typeof isLiteHomeActive === 'function' && isLiteHomeActive();
 
 /** 抽卡請求／演出進行中（比 dataset.pulling 更可靠，避免殘留鎖定） */
 let gachaPullInProgress = false;
@@ -223,12 +226,26 @@ function renderGachaPoolSwitcher() {
     .join('');
 }
 
+/**
+ * Lite page on: the old rendering may throw, but the draw flow never sees it and our page still redraws.
+ * Lite page off: runs the old code directly, exactly as before (same return value, same exceptions).
+ */
+function liteGuarded(label, run) {
+  if (!liteHomeOn()) return run();
+  try { run(); } catch (err) { console.warn(`[QuestNote] ${label} (lite)`, err); } finally { renderLiteGacha?.(); }
+}
+
 export function renderGachaView() {
+  return liteGuarded('renderGachaView', renderGachaViewLegacy);
+}
+
+function renderGachaViewLegacy() {
   if (renderLocalIdentityView('gacha', state, onRefresh, { switchView, openPetDetail: openPetDetailModal, openNickname: openNicknameModal })) return;
-  if (renderEncounterView('gacha', state, onRefresh, encounterActions())) return;
+  // While the lite page is on, the hidden encounter surface still renders: the reveal it plays after a draw reads its state.
+  if (renderEncounterView('gacha', state, onRefresh, encounterActions()) && !liteHomeOn()) return;
   const pool = getSelectedGachaPool();
   syncTwilightGacha(state, pool);
-  if (!pool) { renderGachaUnavailable(); return; }
+  if (!pool) { renderGachaUnavailable(); renderLiteGacha?.(); return; }
 
   const stats = ensurePoolPity(state.gachaStats || {}, pool.id);
   const pityCounters = getPoolPityCounters(stats, pool.id);
@@ -279,6 +296,7 @@ export function renderGachaView() {
   updateGachaAffordability();
 
   renderGachaDailyBlessingEntry();
+  renderLiteGacha?.();
 }
 
 /**
@@ -764,64 +782,68 @@ function resetStaleGachaPullState() {
  * 找不到召喚按鈕（不在召喚頁 / DOM 未就緒）時安全 return。
  */
 export function updateGachaAffordability() {
-  if (!state?.wallet) return;
-  if (!LOCAL_ART_PREVIEW && document.querySelector('#view-gacha .identity-surface')) {
-    renderEncounterView('gacha', state, onRefresh, encounterActions());
-    return;
-  }
-
-  const btnSingle = document.getElementById('btn-pull');
-  const btnTen = document.getElementById('btn-pull-ten');
-  if (!btnSingle && !btnTen) return;
-
-  resetStaleGachaPullState();
-
-  const pool = getSelectedGachaPool();
-  if (!pool) { renderGachaUnavailable(); return; }
-  const singleCost = resolveDrawCost(pool, 1);
-  const tenCost = resolveDrawCost(pool, 10);
-  const stardust = state.wallet.stardust ?? 0;
-  const canSingle = stardust >= singleCost;
-  const canTen = stardust >= tenCost;
-
-  setText('gacha-stardust', stardust);
-
-  const hintSingle = document.getElementById('gacha-hint-single');
-  const hintTen = document.getElementById('gacha-hint-ten');
-
-  // 抽卡進行中時（按鈕標記 pulling）不覆蓋「召喚中…」狀態
-  const pulling = isGachaPullInProgress();
-  if (btnSingle && btnSingle.dataset.pulling !== '1') {
-    btnSingle.disabled = pulling || !canSingle;
-    btnSingle.textContent = '召喚 1 次';
-  }
-  if (btnTen && btnTen.dataset.pulling !== '1') {
-    btnTen.disabled = pulling || !canTen;
-    btnTen.textContent = '召喚 10 次';
-  }
-
-  const poolSelect = document.getElementById('gacha-pool-select');
-  if (poolSelect && poolSelect.dataset.pulling !== '1') {
-    poolSelect.disabled = pulling;
-  }
-
-  if (hintSingle) {
-    if (!canSingle) {
-      hintSingle.textContent = '星塵不足，完成任務可以獲得星塵。';
-      hintSingle.hidden = false;
-    } else {
-      hintSingle.hidden = true;
+  return liteGuarded('updateGachaAffordability', () => {
+    if (!state?.wallet) return;
+    // The lite page mirrors the old buttons below, so they keep updating while it is on.
+    if (!LOCAL_ART_PREVIEW && !liteHomeOn() && document.querySelector('#view-gacha .identity-surface')) {
+      renderEncounterView('gacha', state, onRefresh, encounterActions());
+      return;
     }
-  }
 
-  if (hintTen) {
-    if (!canTen) {
-      hintTen.textContent = `10 連抽需要 ${tenCost} 星塵。`;
-      hintTen.hidden = false;
-    } else {
-      hintTen.hidden = true;
+    const btnSingle = document.getElementById('btn-pull');
+    const btnTen = document.getElementById('btn-pull-ten');
+    if (!btnSingle && !btnTen) return;
+
+    resetStaleGachaPullState();
+
+    const pool = getSelectedGachaPool();
+    if (!pool) { renderGachaUnavailable(); renderLiteGacha?.(); return; }
+    const singleCost = resolveDrawCost(pool, 1);
+    const tenCost = resolveDrawCost(pool, 10);
+    const stardust = state.wallet.stardust ?? 0;
+    const canSingle = stardust >= singleCost;
+    const canTen = stardust >= tenCost;
+
+    setText('gacha-stardust', stardust);
+
+    const hintSingle = document.getElementById('gacha-hint-single');
+    const hintTen = document.getElementById('gacha-hint-ten');
+
+    // 抽卡進行中時（按鈕標記 pulling）不覆蓋「召喚中…」狀態
+    const pulling = isGachaPullInProgress();
+    if (btnSingle && btnSingle.dataset.pulling !== '1') {
+      btnSingle.disabled = pulling || !canSingle;
+      btnSingle.textContent = '召喚 1 次';
     }
-  }
+    if (btnTen && btnTen.dataset.pulling !== '1') {
+      btnTen.disabled = pulling || !canTen;
+      btnTen.textContent = '召喚 10 次';
+    }
+
+    const poolSelect = document.getElementById('gacha-pool-select');
+    if (poolSelect && poolSelect.dataset.pulling !== '1') {
+      poolSelect.disabled = pulling;
+    }
+
+    if (hintSingle) {
+      if (!canSingle) {
+        hintSingle.textContent = '星塵不足，完成任務可以獲得星塵。';
+        hintSingle.hidden = false;
+      } else {
+        hintSingle.hidden = true;
+      }
+    }
+
+    if (hintTen) {
+      if (!canTen) {
+        hintTen.textContent = `10 連抽需要 ${tenCost} 星塵。`;
+        hintTen.hidden = false;
+      } else {
+        hintTen.hidden = true;
+      }
+    }
+    renderLiteGacha?.();
+  });
 }
 
 export async function handlePull() {

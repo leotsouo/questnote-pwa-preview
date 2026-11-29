@@ -63,7 +63,7 @@
   <link rel="stylesheet" href="src/quick-voice.css">
   <link rel="stylesheet" href="src/lite-home.css">
   <link rel="stylesheet" href="src/seniorMode.css">
-  <meta name="questnote-artifact" content="1d54dd1310452f1d512b76ac547a82851be28e7756d87c2cb30a598accfed5b1">
+  <meta name="questnote-artifact" content="ceeb06a1cca07d1640258697f9aeb33df5f88777e35c36f9d5dfe133472b5896">
 </head>
 <body data-theme="default">
   <div id="app-loader" class="app-loader">
@@ -214,6 +214,19 @@
 
     <!-- 召喚頁 -->
     <main id="view-gacha" class="view">
+      <section id="lite-gacha" class="lg" aria-label="召喚" hidden>
+        <button type="button" class="lg-back" data-lg-action="back" aria-label="返回夥伴"><span aria-hidden="true">‹</span> 夥伴</button>
+        <h1 class="lg-title">召喚</h1>
+        <div data-lg="pool"></div>
+        <div data-lg="hero"></div>
+        <button type="button" class="lg-pull" data-lg-action="pull" data-lg-count="1" disabled>召喚一次</button>
+        <button type="button" class="lg-pull-ten" data-lg-action="pull" data-lg-count="10" disabled>召喚十次</button>
+        <p class="lg-wallet" data-lg="wallet"></p>
+        <p class="lg-pity" data-lg="pity"></p>
+        <button type="button" class="lg-row" data-lg-action="details" aria-expanded="false" aria-controls="gacha-panel"><span class="lg-row-name">機率與詳情</span><span class="lg-chevron" aria-hidden="true">⌄</span></button>
+        <button type="button" class="lg-link" data-lg-action="preview" hidden>夥伴一覽<span class="lg-chevron" aria-hidden="true">›</span></button>
+        <p class="lh-sr" data-lg="live" aria-live="polite"></p>
+      </section>
       <header class="page-header">
         <div class="page-header__inner">
           <h1 class="page-title">召喚</h1>

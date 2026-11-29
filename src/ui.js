@@ -208,6 +208,7 @@ import {
 import { connectTaskFormView, openTaskForm } from './ui/taskFormView.js';
 import { connectQuickVoiceView, openQuickVoice } from './ui/quickVoiceView.js';
 import { connectLiteCollectionView, liteCollectionModeChanged, renderLiteCollection } from './ui/liteCollectionView.js';
+import { connectLiteGachaView, renderLiteGacha } from './ui/liteGachaView.js';
 import { connectLiteHomeView, applyLiteHomeToDocument, isLiteHomeActive, liteNotify, renderLiteHomeSetting } from './ui/liteHomeView.js';
 import {
   connectLitePartnerView, bindLitePartner, clearDailyPeek, isDailyPeekOpen, liteNavItem, openDailyPeek, renderLitePartner, syncPartnerBack,
@@ -467,7 +468,8 @@ function connectViewModules() {
   connectLitePartnerView({ openDailyBlessingHub, state, switchView, syncNavSelection: () => markNavFor(getCurrentViewName()) });
   connectCompanionView({ bondBadgeHtml, closeModal, isModalOpen, isTasksViewCurrent, notifyBondUnlocks, onRefresh, openModal, openPetImageViewer, openTeachingTarget, petDisplayName, petImageHtml, petOriginalNameHtml, showBondLevelUpToast, showToast, state });
   connectDailyBlessingView({ claimAllButtonHtml, closeModal, onRefresh, openModal, showToast, state, switchView });
-  connectGachaView({ RARITY_LABELS, closeModal, collectionRenderGate, encounterActions, onRefresh, openModal, openNicknameModal, petImageHtml, renderGachaDailyBlessingEntry, setText, showToast, state, switchView });
+  connectGachaView({ RARITY_LABELS, closeModal, collectionRenderGate, encounterActions, isLiteHomeActive, onRefresh, openModal, openNicknameModal, petImageHtml, renderGachaDailyBlessingEntry, renderLiteGacha, setText, showToast, state, switchView });
+  connectLiteGachaView({ handleGachaPoolSelectChange, handlePull, handleTenPull, state, switchView });
   connectCollectionView({ BOND_NEXT_UNLOCK, BOND_UNLOCK_ITEM_LABELS, bondBadgeHtml, claimAllButtonHtml, closeModal, collectionRenderGate, encounterActions, isLiteHomeActive, onRefresh, openModal, openNicknameModal, openPetFeedModal, openPetImageViewer, petDisplayName, petImageHtml, petNameBlockHtml, petOriginalName, renderLiteCollection, setText, showToast, state, switchView });
   connectLiteCollectionView({ petDisplayName, petImageHtml, renderCollectionView, state, switchView });
   connectWorkshopView({ notifyBondUnlocks, onRefresh, petDisplayName, petImageHtml, showToast, state, switchView, trackQuest });

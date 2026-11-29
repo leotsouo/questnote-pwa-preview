@@ -499,7 +499,8 @@ body[data-lite-home="on"] #lite-home .lh-status-extra {
 body[data-lite-home="on"] #lite-home .lh-status-extra:empty { position: absolute; }
 body[data-lite-home="on"] #lite-home .lh-status-extra.is-error { color: var(--lh-ink); font-weight: 600; }
 body[data-lite-home="on"] #lite-home .lh-sr,
-body[data-lite-home="on"] #lite-collection .lh-sr {
+body[data-lite-home="on"] #lite-collection .lh-sr,
+body[data-lite-home="on"] #lite-gacha .lh-sr {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -886,6 +887,184 @@ body[data-lite-home="on"] #collection-milestones-panel .collection-milestone-fil
 body[data-lite-home="on"] #collection-milestones-panel .reward-claim-all { background: var(--lh-surface); border-color: var(--lh-line); color: var(--lh-ink); }
 body[data-lite-home="on"] #collection-milestones-panel .reward-claim-all__count { background: var(--lh-accent); color: var(--lh-accent-ink); }
 body[data-lite-home="on"] #collection-milestones-panel :is(.collection-milestone__claim, .collection-milestones-more) { background: var(--lh-accent); border-color: var(--lh-accent); color: var(--lh-accent-ink); }
+
+/* ---------- Summon page (spec: docs/lite-summon-spec.md) ---------- */
+/* Off: the static container stays out of the way. On: it shows alone; 「機率與詳情」 opens the old #gacha-panel below it.
+ * The ids beat the encounter surface's blanket rule that hides every other child of the view. */
+body:not([data-lite-home="on"]) #lite-gacha { display: none !important; }
+body[data-lite-home="on"] #app #view-gacha > :not(#lite-gacha) { display: none !important; }
+body[data-lite-home="on"] #app #view-gacha > #lite-gacha:not([hidden]) { display: block !important; }
+body[data-lite-home="on"] #app #view-gacha > #lite-gacha.is-details-open:not([hidden]) ~ #gacha-panel { display: block !important; }
+body[data-lite-home="on"] #app #view-gacha.active {
+  --lh-pad: 20px;
+  --lh-font: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  position: relative;
+  min-width: 0;
+  padding: 0 var(--lh-pad) calc(var(--nav-height) + var(--safe-bottom) + 24px);
+  animation: none;
+  color: var(--lh-ink);
+  font-family: var(--lh-font);
+  line-height: 1.5;
+  text-align: left;
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+body[data-lite-home="on"]:is([data-theme="sweet"], [data-theme="twilight"]) #app #view-gacha.active { color-scheme: light; }
+body[data-lite-home="on"] #view-gacha::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--lh-bg);
+}
+body[data-lite-home="on"] #lite-gacha [hidden] { display: none !important; }
+body[data-lite-home="on"] #lite-gacha button { font: inherit; color: inherit; letter-spacing: normal; cursor: pointer; }
+body[data-lite-home="on"] #lite-gacha button:disabled { cursor: default; }
+body[data-lite-home="on"] #lite-gacha :focus-visible { outline: 2px solid var(--lh-accent); outline-offset: 2px; border-radius: 8px; }
+body[data-lite-home="on"] #lite-gacha .lg-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  margin: 4px 0 0 -4px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 600;
+}
+body[data-lite-home="on"] #lite-gacha .lg-title { margin: 4px 0 0; color: var(--lh-ink); font-size: 1.875rem; font-weight: 700; line-height: 1.2; }
+body[data-lite-home="on"] #lite-gacha .lg-pool-name { display: flex; align-items: center; min-height: 44px; margin: 0; color: var(--lh-mute); font-size: 1rem; overflow-wrap: anywhere; }
+body[data-lite-home="on"] #lite-gacha .lg-pool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lh-mute);
+  font-size: 1rem;
+  text-align: left;
+}
+body[data-lite-home="on"] #lite-gacha .lg-pool-text { min-width: 0; overflow-wrap: anywhere; text-decoration: underline; text-decoration-color: var(--lh-ring); text-underline-offset: 4px; }
+body[data-lite-home="on"] #lite-gacha .lg-pools { margin: 4px 0 8px; padding: 0; list-style: none; border-top: 1px solid var(--lh-line); }
+body[data-lite-home="on"] #lite-gacha .lg-pool-row,
+body[data-lite-home="on"] #lite-gacha .lg-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--lh-line);
+  background: none;
+  text-align: left;
+}
+body[data-lite-home="on"] #lite-gacha .lg-row-name { flex: 1; min-width: 0; font-size: 1.0625rem; overflow-wrap: anywhere; }
+body[data-lite-home="on"] #lite-gacha .lg-row-word { flex: none; color: var(--lh-mute); font-size: 0.9375rem; }
+body[data-lite-home="on"] #lite-gacha .lg-row-word.is-current { color: var(--lh-accent); font-weight: 700; }
+body[data-lite-home="on"] #lite-gacha .lg-chevron { flex: none; color: var(--lh-mute); }
+body[data-lite-home="on"] #lite-gacha .lg-hero { display: grid; justify-items: center; gap: 4px; margin: 16px 0 24px; text-align: center; }
+body[data-lite-home="on"] #lite-gacha .lg-art {
+  display: block;
+  width: min(100%, 260px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  background: var(--lh-surface);
+  object-fit: cover;
+}
+/* The same grey preview as the old stage's unmet UR. */
+body[data-lite-home="on"] #lite-gacha .lg-art.is-silhouette { filter: grayscale(1) contrast(1.08) brightness(0.82); }
+body[data-lite-home="on"] #lite-gacha .lg-hero figcaption { display: grid; gap: 2px; margin-top: 8px; }
+body[data-lite-home="on"] #lite-gacha .lg-hero-name { color: var(--lh-ink); font-size: 1.25rem; font-weight: 700; overflow-wrap: anywhere; }
+body[data-lite-home="on"] #lite-gacha .lg-hero-line { color: var(--lh-mute); font-size: 0.9375rem; overflow-wrap: anywhere; }
+body[data-lite-home="on"] #lite-gacha .lg-pull {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lh-accent);
+  color: var(--lh-accent-ink);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+body[data-lite-home="on"] #lite-gacha .lg-pull:disabled { background: var(--lh-surface); color: var(--lh-mute); }
+body[data-lite-home="on"] #lite-gacha .lg-pull-ten {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 600;
+}
+body[data-lite-home="on"] #lite-gacha .lg-pull-ten:disabled { color: var(--lh-mute); font-weight: 400; }
+body[data-lite-home="on"] #lite-gacha .lg-wallet { margin: 8px 0 0; color: var(--lh-ink); font-size: 0.9375rem; font-variant-numeric: tabular-nums; text-align: center; }
+body[data-lite-home="on"] #lite-gacha .lg-pity { margin: 2px 0 16px; color: var(--lh-mute); font-size: 0.8125rem; font-variant-numeric: tabular-nums; text-align: center; }
+body[data-lite-home="on"] #lite-gacha .lg-pity:empty { display: none; }
+body[data-lite-home="on"] #lite-gacha .lg-row { border-top: 1px solid var(--lh-line); }
+body[data-lite-home="on"] #lite-gacha .lg-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--lh-ring);
+  text-underline-offset: 4px;
+}
+/* The old panel, opened through 「機率與詳情」: only its rates, details and awakening pieces, in the page's own ink. */
+body[data-lite-home="on"] #app #view-gacha > #gacha-panel {
+  margin: 0;
+  padding: 8px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--lh-ink);
+  overflow: visible;
+  animation: none;
+  transform: none;
+}
+body[data-lite-home="on"] #app #view-gacha > #gacha-panel::before,
+body[data-lite-home="on"] #app #view-gacha > #gacha-panel::after { display: none !important; }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel > :not(#gacha-rates):not(#gacha-pool-content) { display: none !important; }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel [hidden] { display: none !important; }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel > #gacha-pool-content { display: block !important; margin: 0; padding: 0; }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel :is(#gacha-theme-stage, #gacha-theme-details-btn) { display: none !important; }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel #gacha-theme-details { display: block !important; }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel *:not(img) { color: inherit; text-shadow: none; background: none; box-shadow: none; }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel :is(.rate-tag, .gacha-theme-details, .gacha-awakening-panel, .gacha-pet-awakening-btn, .gacha-pet-awakening-guide, .btn) {
+  background: var(--lh-surface);
+  border: 1px solid var(--lh-line);
+  color: var(--lh-ink);
+}
+body[data-lite-home="on"] #app #view-gacha #gacha-panel .gacha-rates { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel .gacha-theme-details { margin: 0 0 12px; padding: 12px 16px; border-radius: 12px; }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel .gacha-theme-details dt { color: var(--lh-mute); }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel .gacha-pet-awakening-btn { min-height: 44px; }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel .gacha-info-actions { margin: 0 0 12px; }
+/* Its only visible button may be the old details toggle, which our row replaces. */
+body[data-lite-home="on"] #app #view-gacha #gacha-panel .gacha-info-actions:not(:has(> #gacha-pet-awakening-toggle:not([hidden]))) { display: none; }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel .gacha-awakening-panel { margin: 0 0 12px; padding: 0 16px; border-radius: 12px; }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel .gacha-awakening-panel__summary { align-items: center; min-height: 48px; }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel .gacha-awakening-panel__body { padding-bottom: 12px; }
+body[data-lite-home="on"] #app #view-gacha #gacha-panel :is(.gacha-awakening-panel__desc, .gacha-awakening-panel__counts, .gacha-awakening-panel__note) { color: var(--lh-mute); }
+/* A pool whose awakening is still locked keeps only the title, bar and progress: the rest names the partners it has not revealed. */
+body[data-lite-home="on"] #app #view-gacha > #lite-gacha[data-awakening-locked="true"] ~ #gacha-panel :is(#gacha-awakening-desc, #gacha-awakening-counts, #gacha-awakening-preview, #gacha-awakening-rate-note) { display: none !important; }
 
 /* ---------- Reduced motion: everything happens at once ---------- */
 @media (prefers-reduced-motion: reduce) {

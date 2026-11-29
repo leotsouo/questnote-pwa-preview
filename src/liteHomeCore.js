@@ -1,6 +1,7 @@
 /**
  * Pure logic for the lite home: quick-add parsing, today list composition, content split/join,
- * status texts, and the partner page's row words, notice and nav selection. No DOM, no storage, no writes. Reuses the existing date and section helpers.
+ * status texts, the partner page's row words, notice and nav selection, the collection search and the summon page's
+ * pity line, buttons and pool list. No DOM, no storage, no writes. Reuses the existing date and section helpers.
  */
 import { isDemonFinalTask } from './demonFinalTaskCore.js';
 import { isCompletedToday as isHabitCompletedToday } from './habitService.js';
@@ -211,4 +212,32 @@ export function collectionMilestoneLine(summary) {
   if (!isCount(summary?.total) || summary.total <= 0 || !isCount(summary?.metCount)) return null;
   const claimable = isCount(summary.claimableCount) && summary.claimableCount > 0;
   return { text: `里程碑 ${summary.metCount} / ${summary.total}`, word: claimable ? '有可以領取的' : '', claimable };
+}
+
+/* ---------- Summon page (spec: docs/lite-summon-spec.md) ---------- */
+
+/**
+ * 「再 N 次必得 SSR · 再 M 次必得 UR」 from the pool's pity limits and the current counters; a missing limit drops its part.
+ * The draw made when a counter sits at limit - 1 is the guaranteed one, so at least one draw is always left.
+ */
+export function summonPityLine(pity, counters) {
+  const part = (limit, count, label) => (isCount(limit) && limit > 0
+    ? `再 ${Math.max(1, limit - (isCount(count) ? count : 0))} 次必得 ${label}` : '');
+  return [part(pity?.ssr, counters?.ssrPity, 'SSR'), part(pity?.ur, counters?.urPity, 'UR')].filter(Boolean).join(' · ');
+}
+
+/** The two summon buttons' text and whether the wallet allows them; the old lock is applied on top by the view. */
+export function summonButtons({ stardust, singleCost, tenCost } = {}) {
+  const have = isCount(stardust) ? stardust : 0;
+  const one = (label, shortLabel, cost) => {
+    if (!isCount(cost) || cost <= 0) return { text: label, enabled: false };
+    return have >= cost ? { text: `${label} · ${cost} 星塵`, enabled: true } : { text: `${shortLabel} ${cost - have} 星塵`, enabled: false };
+  };
+  return { single: one('召喚一次', '還差', singleCost), ten: one('召喚十次', '十次還差', tenCost) };
+}
+
+/** The pool list: the same pools as the old switcher, with the encounter page's own words for them. */
+export function summonPoolRows(pools, selectedId, featuredId = null) {
+  return (Array.isArray(pools) ? pools : []).filter((pool) => pool?.active === true && typeof pool.id === 'string')
+    .map((pool) => ({ id: pool.id, name: String(pool.name || pool.id), word: pool.id === featuredId ? '最新登場' : '持續開放', current: pool.id === selectedId }));
 }
