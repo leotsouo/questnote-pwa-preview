@@ -241,3 +241,62 @@ export function summonPoolRows(pools, selectedId, featuredId = null) {
   return (Array.isArray(pools) ? pools : []).filter((pool) => pool?.active === true && typeof pool.id === 'string')
     .map((pool) => ({ id: pool.id, name: String(pool.name || pool.id), word: pool.id === featuredId ? '最新登場' : '持續開放', current: pool.id === selectedId }));
 }
+
+/* ---------- Expedition page (spec: docs/lite-rest-spec.md A) ---------- */
+
+/** 「還要 12 分鐘」; a part minute counts as a whole one, so it never reads zero before the team is back. */
+export function expeditionRemainingText(ms) {
+  const minutes = Math.max(1, Math.ceil((Number.isFinite(ms) ? ms : 0) / 60000));
+  if (minutes < 60) return `還要 ${minutes} 分鐘`;
+  const rest = minutes % 60;
+  return `還要 ${Math.floor(minutes / 60)} 小時${rest ? ` ${rest} 分` : ''}`;
+}
+
+/** The line under the energy: away shows the time left, back offers 領取. */
+export function expeditionTeamLine({ areaName = '', remainingMs = 0, complete = false } = {}) {
+  const name = String(areaName || '隊伍');
+  return complete ? { text: `${name}回來了`, claim: true } : { text: `${name} · ${expeditionRemainingText(remainingMs)}`, claim: false };
+}
+
+/** The area row's word, in the old card's order: locked, then a team away, then short of energy. `ready` gets the accent. */
+export function expeditionAreaWord({ locked = false, hasActive = false, activeHere = false, lowEnergy = false } = {}) {
+  if (locked) return { word: '未解鎖', ready: false };
+  if (activeHere) return { word: '探險中', ready: false };
+  if (hasActive) return { word: '隊伍在外', ready: false };
+  if (lowEnergy) return { word: '能量不足', ready: false };
+  return { word: '可派遣', ready: true };
+}
+
+/* ---------- Workshop and achievements (spec: docs/lite-rest-spec.md C) ---------- */
+
+/** 「材料：月光露 2/3 · 星砂 5/5」 from the old crafting preview's materials; empty without a recipe. */
+export function workshopMaterialsText(materials) {
+  const parts = (Array.isArray(materials) ? materials : []).map((m) => `${m.name} ${m.have}/${m.need}`);
+  return parts.length ? `材料：${parts.join(' · ')}` : '';
+}
+
+/** Craft rows from { id, name, preview } (the old getCraftingPreview): craftable first, each group in catalog order. */
+export function workshopCraftRows(entries) {
+  const rows = (Array.isArray(entries) ? entries : []).map(({ id, name, preview }) => ({
+    id, name: String(name || id), text: workshopMaterialsText(preview?.materials), canCraft: preview?.canCraft === true,
+  }));
+  return [...rows.filter((row) => row.canCraft), ...rows.filter((row) => !row.canCraft)];
+}
+
+/** The lite toggle's values, which are the old filter values with the same meaning. */
+export const LITE_ACHIEVEMENT_FILTERS = ['all', 'claimable', 'done'];
+const ACHIEVEMENT_FILTER_STATUS = { claimable: 'claimable', done: 'claimed' };
+
+/** Achievement rows under the old filter's meaning: claimable first, then 「3 / 10」 or 「已完成」. */
+export function achievementRows(items, filter = 'all') {
+  const want = ACHIEVEMENT_FILTER_STATUS[filter] || null;
+  const rows = (Array.isArray(items) ? items : []).filter((item) => item?.achievement && (!want || item.status === want))
+    .map(({ achievement, progress, target, status }) => {
+      const goal = isCount(target) ? target : 0;
+      return {
+        id: achievement.id, name: String(achievement.name || achievement.id), claimable: status === 'claimable',
+        text: status === 'claimed' ? '已完成' : `${Math.min(isCount(progress) ? progress : 0, goal)} / ${goal}`,
+      };
+    });
+  return [...rows.filter((row) => row.claimable), ...rows.filter((row) => !row.claimable)];
+}

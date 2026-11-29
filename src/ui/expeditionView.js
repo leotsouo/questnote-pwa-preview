@@ -35,10 +35,10 @@ import { getMaterialName } from '../workshopService.js';
 import { handleAchievementCheckAfterAction } from './achievementsView.js';
 
 // Bound from src/ui.js by connectExpeditionView() so this module never imports ui.js back.
-let claimAllButtonHtml, closeModal, formatDateTime, notifyBondUnlocks, onRefresh, openModal, petDisplayName, petImageHtml, petOriginalName, renderNavBadges, showToast, state, trackQuest;
+let claimAllButtonHtml, closeModal, formatDateTime, notifyBondUnlocks, onRefresh, openModal, petDisplayName, petImageHtml, petOriginalName, renderLiteExpedition, renderNavBadges, showToast, state, trackQuest;
 
 export function connectExpeditionView(deps) {
-  ({ claimAllButtonHtml, closeModal, formatDateTime, notifyBondUnlocks, onRefresh, openModal, petDisplayName, petImageHtml, petOriginalName, renderNavBadges, showToast, state, trackQuest } = deps);
+  ({ claimAllButtonHtml, closeModal, formatDateTime, notifyBondUnlocks, onRefresh, openModal, petDisplayName, petImageHtml, petOriginalName, renderLiteExpedition, renderNavBadges, showToast, state, trackQuest } = deps);
 }
 
 let expeditionTimer = null;
@@ -57,7 +57,7 @@ let explorationPanelCollapsed = true;
 function getOwnedPets() {
   return (state.enrichedCollection || []).filter((p) => p.owned);
 }
-function formatDuration(minutes) {
+export function formatDuration(minutes) {
   if (minutes >= 60) {
     const h = Math.floor(minutes / 60);
     const m = minutes % 60;
@@ -180,9 +180,10 @@ export function renderExpeditionView() {
   // 寵物選擇已移至派遣 Modal，清空舊容器
   const petsEl = document.getElementById('expedition-pets');
   if (petsEl) petsEl.innerHTML = '';
+  renderLiteExpedition?.();
 }
 
-function expeditionAreaImageUrl(areaId) {
+export function expeditionAreaImageUrl(areaId) {
   return `./assets/expeditions/${encodeURIComponent(areaId)}.webp`;
 }
 
@@ -330,6 +331,7 @@ export function startExpeditionTimer() {
     if (el) {
       el.textContent = formatRemainingTime(getRemainingMs(active));
     }
+    renderLiteExpedition?.();
   }, 1000);
 }
 

@@ -500,7 +500,10 @@ body[data-lite-home="on"] #lite-home .lh-status-extra:empty { position: absolute
 body[data-lite-home="on"] #lite-home .lh-status-extra.is-error { color: var(--lh-ink); font-weight: 600; }
 body[data-lite-home="on"] #lite-home .lh-sr,
 body[data-lite-home="on"] #lite-collection .lh-sr,
-body[data-lite-home="on"] #lite-gacha .lh-sr {
+body[data-lite-home="on"] #lite-gacha .lh-sr,
+body[data-lite-home="on"] #lite-expedition .lh-sr,
+body[data-lite-home="on"] #lite-workshop .lh-sr,
+body[data-lite-home="on"] #lite-achievements .lh-sr {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1065,6 +1068,358 @@ body[data-lite-home="on"] #app #view-gacha #gacha-panel .gacha-awakening-panel__
 body[data-lite-home="on"] #app #view-gacha #gacha-panel :is(.gacha-awakening-panel__desc, .gacha-awakening-panel__counts, .gacha-awakening-panel__note) { color: var(--lh-mute); }
 /* A pool whose awakening is still locked keeps only the title, bar and progress: the rest names the partners it has not revealed. */
 body[data-lite-home="on"] #app #view-gacha > #lite-gacha[data-awakening-locked="true"] ~ #gacha-panel :is(#gacha-awakening-desc, #gacha-awakening-counts, #gacha-awakening-preview, #gacha-awakening-rate-note) { display: none !important; }
+
+/* ---------- Expedition page (spec: docs/lite-rest-spec.md A) ---------- */
+/* Off: the static container stays out of the way. On: it shows alone; 「更多探險」 shows the old camp, exploration and archive below it. */
+body:not([data-lite-home="on"]) #lite-expedition { display: none !important; }
+body[data-lite-home="on"] #app #view-expedition > :not(#lite-expedition) { display: none !important; }
+body[data-lite-home="on"] #app #view-expedition > #lite-expedition:not([hidden]) { display: block !important; }
+body[data-lite-home="on"] #app #view-expedition > #lite-expedition.is-more-open:not([hidden]) ~ :is(#expedition-camp, #exploration-panel, #expedition-archive) { display: block !important; }
+body[data-lite-home="on"] #app #view-expedition.active {
+  --lh-pad: 20px;
+  --lh-font: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  position: relative;
+  min-width: 0;
+  padding: 0 var(--lh-pad) calc(var(--nav-height) + var(--safe-bottom) + 24px);
+  animation: none;
+  color: var(--lh-ink);
+  font-family: var(--lh-font);
+  line-height: 1.5;
+  text-align: left;
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+body[data-lite-home="on"]:is([data-theme="sweet"], [data-theme="twilight"]) #app #view-expedition.active { color-scheme: light; }
+body[data-lite-home="on"] #view-expedition::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--lh-bg);
+}
+body[data-lite-home="on"] #lite-expedition [hidden] { display: none !important; }
+body[data-lite-home="on"] #lite-expedition button { font: inherit; color: inherit; letter-spacing: normal; cursor: pointer; }
+body[data-lite-home="on"] #lite-expedition button:disabled { cursor: default; }
+body[data-lite-home="on"] #lite-expedition :focus-visible { outline: 2px solid var(--lh-accent); outline-offset: 2px; border-radius: 8px; }
+body[data-lite-home="on"] #lite-expedition .le-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  margin: 4px 0 0 -4px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 600;
+}
+body[data-lite-home="on"] #lite-expedition .le-title { margin: 4px 0 0; color: var(--lh-ink); font-size: 1.875rem; font-weight: 700; line-height: 1.2; }
+body[data-lite-home="on"] #lite-expedition .le-energy { margin: 8px 0 0; color: var(--lh-ink); font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
+body[data-lite-home="on"] #lite-expedition .le-team {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin: 4px 0 0;
+  color: var(--lh-mute);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+body[data-lite-home="on"] #lite-expedition .le-team-text { flex: 1; min-width: 0; color: var(--lh-ink); }
+body[data-lite-home="on"] #lite-expedition .le-claim {
+  flex: none;
+  min-width: 88px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lh-accent);
+  color: var(--lh-accent-ink);
+  font-weight: 700;
+}
+body[data-lite-home="on"] #lite-expedition .le-claim:disabled { background: var(--lh-surface); color: var(--lh-mute); }
+body[data-lite-home="on"] #lite-expedition .le-areas { margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--lh-line); }
+body[data-lite-home="on"] #lite-expedition .le-area,
+body[data-lite-home="on"] #lite-expedition .le-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--lh-line);
+  background: none;
+  text-align: left;
+}
+body[data-lite-home="on"] #lite-expedition .le-thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--lh-surface);
+  object-fit: cover;
+}
+body[data-lite-home="on"] #lite-expedition .le-area-text { display: grid; flex: 1; min-width: 0; }
+body[data-lite-home="on"] #lite-expedition .le-area-name { color: var(--lh-ink); font-size: 1.0625rem; overflow-wrap: anywhere; }
+body[data-lite-home="on"] #lite-expedition .le-area-meta { color: var(--lh-mute); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+body[data-lite-home="on"] #lite-expedition .le-area-word { flex: none; color: var(--lh-mute); font-size: 0.9375rem; }
+body[data-lite-home="on"] #lite-expedition .le-area-word.is-ready { color: var(--lh-accent); font-weight: 700; }
+body[data-lite-home="on"] #lite-expedition .le-row { margin-top: 16px; padding: 0; border-top: 1px solid var(--lh-line); }
+body[data-lite-home="on"] #lite-expedition .le-row-name { flex: 1; min-width: 0; font-size: 1.0625rem; }
+body[data-lite-home="on"] #lite-expedition .le-chevron { flex: none; color: var(--lh-mute); }
+/* The old sections, opened through 「更多探險」: flat on the page's own paper, no card shadows or art backgrounds. */
+body[data-lite-home="on"] #app #view-expedition > :is(#expedition-camp, #exploration-panel, #expedition-archive) { margin: 12px 0 0; padding: 0; background: none; border: 0; box-shadow: none; }
+body[data-lite-home="on"] #app #view-expedition :is(.camp-card, .exploration-panel__wrap, .journey-archive, .exploration-area-card, .exploration-milestone-card) {
+  border: 1px solid var(--lh-line);
+  border-radius: 12px;
+  background: var(--lh-surface);
+  box-shadow: none;
+  color: var(--lh-ink);
+}
+body[data-lite-home="on"] #app #view-expedition :is(.camp-card, .exploration-panel__wrap, .journey-archive, .exploration-area-card, .exploration-milestone-card)::before,
+body[data-lite-home="on"] #app #view-expedition :is(.camp-card, .exploration-panel__wrap, .journey-archive, .exploration-area-card, .exploration-milestone-card)::after { display: none !important; }
+body[data-lite-home="on"] #app #view-expedition :is(#expedition-camp, #exploration-panel, #expedition-archive) :is(h3, strong, summary, p, span, button):not(.btn--primary):not(.exploration-claim-button):not(.reward-claim-all__count) { color: inherit; text-shadow: none; }
+body[data-lite-home="on"] #app #view-expedition :is(#expedition-camp, #exploration-panel, #expedition-archive) :is(small, .exploration-panel__hint, .exploration-next-milestone, .exploration-area-card__runs, .exploration-milestone-card__desc, .journey-archive__summary span) { color: var(--lh-mute); }
+body[data-lite-home="on"] #app #view-expedition :is(#expedition-camp, #exploration-panel, #expedition-archive) :is(summary, .exploration-panel__toggle, .exploration-collapse-toggle, .journey-list button) { min-height: 44px; }
+body[data-lite-home="on"] #app #view-expedition :is(#expedition-camp, #exploration-panel, #expedition-archive) :is(.btn--primary, .exploration-claim-button:not(:disabled)) { background: var(--lh-accent); border-color: var(--lh-accent); color: var(--lh-accent-ink); box-shadow: none; }
+body[data-lite-home="on"] #app #view-expedition :is(#expedition-camp, #exploration-panel, #expedition-archive) :is(.btn--primary, .exploration-claim-button):disabled { background: var(--lh-bg); border-color: var(--lh-line); color: var(--lh-mute); }
+
+/* ---------- 更多 and 設定 (spec: docs/lite-rest-spec.md B) ---------- */
+/* Same DOM as before: CSS orders and hides; liteMoreView.js holds 「教學與支援」 open and folds 「進階」. */
+body[data-lite-home="on"] #app :is(#view-more, #view-settings, #view-workshop, #view-achievements).active {
+  --lh-pad: 20px;
+  --lh-font: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  position: relative;
+  min-width: 0;
+  padding: 12px var(--lh-pad) calc(var(--nav-height) + var(--safe-bottom) + 24px);
+  animation: none;
+  color: var(--lh-ink);
+  font-family: var(--lh-font);
+  line-height: 1.5;
+  text-align: left;
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+body[data-lite-home="on"]:is([data-theme="sweet"], [data-theme="twilight"]) #app :is(#view-more, #view-settings, #view-workshop, #view-achievements).active { color-scheme: light; }
+body[data-lite-home="on"] :is(#view-more, #view-settings, #view-workshop, #view-achievements)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--lh-bg);
+}
+body[data-lite-home="on"] #app :is(#view-more, #view-settings, #view-workshop, #view-achievements) > .page-header { min-height: 0; margin: 0 0 8px; padding: 0; background: none; border: 0; border-radius: 0; box-shadow: none; }
+body[data-lite-home="on"] #app :is(#view-more, #view-settings, #view-workshop, #view-achievements) .page-title { color: var(--lh-ink); font-size: 1.875rem; font-weight: 700; line-height: 1.2; text-shadow: none; }
+body[data-lite-home="on"] #app :is(#view-more, #view-settings, #view-workshop, #view-achievements) :is(.page-subtitle, .guided-feature-hint) { display: none !important; }
+body[data-lite-home="on"] #app :is(#view-more, #view-settings, #view-workshop, #view-achievements) :focus-visible { outline: 2px solid var(--lh-accent); outline-offset: 2px; }
+body[data-lite-home="on"] #app #view-settings > .page-header--with-back { align-items: center; gap: 4px; }
+body[data-lite-home="on"] #app #view-settings .page-back-btn { width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin: 0 0 0 -12px; background: none; border: 0; box-shadow: none; color: var(--lh-ink); }
+
+/* 更多: two text groups, 日常 then 其他; no icons, descriptions or badges; 成就 and 工坊 live on the partner page. */
+body[data-lite-home="on"] #app #view-more .more-menu {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+body[data-lite-home="on"] #app #view-more .more-menu::before,
+body[data-lite-home="on"] #app #view-more .more-menu::after { display: none !important; }
+body[data-lite-home="on"] #app #view-more .more-menu > * { order: 4; }
+body[data-lite-home="on"] #app #view-more .more-menu > :is([data-more-group="daily"], [data-goto="habits"], [data-scroll-daily-blessing], [data-lite-row="mailbox"]) { order: 1; }
+body[data-lite-home="on"] #app #view-more .more-menu > [data-lite-row="casino"] { order: 3; }
+body[data-lite-home="on"] #app #view-more .more-menu > :is([data-goto="achievements"], [data-goto="workshop"]) { display: none !important; }
+body[data-lite-home="on"] #app #view-more :is(.more-menu-icon, .more-menu-desc, .more-support > summary, .more-version-section) { display: none !important; }
+body[data-lite-home="on"] #app #view-more .more-group { margin: 24px 0 4px; color: var(--lh-mute); font-size: 0.875rem; font-weight: 600; line-height: 1.4; }
+body[data-lite-home="on"] #app #view-more .more-group[data-more-group="daily"] { margin-top: 8px; }
+body[data-lite-home="on"] #app #view-more .more-menu-item {
+  min-height: 48px;
+  padding: 0;
+  gap: 12px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--lh-line);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--lh-ink);
+}
+body[data-lite-home="on"] #app #view-more .more-menu-label { margin: 0; color: var(--lh-ink); font-size: 1.0625rem; font-weight: 400; }
+body[data-lite-home="on"] #app #view-more .more-menu-arrow { color: var(--lh-mute); }
+
+/* 設定: 首頁樣式, 字體大小, 提醒 and 備份 first, without card frames; everything else waits behind 「進階」 in its old order. */
+body[data-lite-home="on"] #app #view-settings.active { display: flex; flex-direction: column; }
+body[data-lite-home="on"] #app #view-settings > * { order: 6; }
+body[data-lite-home="on"] #app #view-settings > .page-header { order: 0; }
+body[data-lite-home="on"] #app #view-settings > .settings-lite-home { order: 1; }
+body[data-lite-home="on"] #app #view-settings > .settings-font-size { order: 2; }
+body[data-lite-home="on"] #app #view-settings > .settings-reminders { order: 3; }
+body[data-lite-home="on"] #app #view-settings > .settings-backup { order: 4; }
+body[data-lite-home="on"] #app #view-settings > #lite-settings-advanced { order: 5; }
+body[data-lite-home="on"] #app #view-settings:not(.is-advanced-open) > :not(.page-header, .settings-lite-home, .settings-font-size, .settings-reminders, .settings-backup, #lite-settings-advanced) { display: none !important; }
+body[data-lite-home="on"] #app #view-settings > section {
+  margin: 0;
+  padding: 20px 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--lh-line);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--lh-ink);
+}
+body[data-lite-home="on"] #app #view-settings > section::before,
+body[data-lite-home="on"] #app #view-settings > section::after { display: none !important; }
+body[data-lite-home="on"] #app #view-settings > section :is(.section-title:not(.section-title--danger), .settings-toggle__label) { color: var(--lh-ink); text-shadow: none; }
+body[data-lite-home="on"] #app #view-settings > section :is(.settings-section-note, .settings-toggle__desc, .reminder-eyebrow, .reminder-intro) { color: var(--lh-mute); }
+body[data-lite-home="on"] #app #view-settings .ls-advanced-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--lh-line);
+  background: none;
+  color: var(--lh-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+body[data-lite-home="on"] #app #view-settings .ls-advanced-name { flex: 1; min-width: 0; font-size: 1.0625rem; }
+body[data-lite-home="on"] #app #view-settings .ls-chevron { flex: none; color: var(--lh-mute); }
+body[data-lite-home="on"] #app #view-settings .lh-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- 工坊 and 成就 (spec: docs/lite-rest-spec.md C) ---------- */
+/* Off: the containers stay out of the way. On: the old header (its back button follows syncPartnerBack) and the list;
+   送禮 shows the old gift UI below the tabs. The page frame and header rules are shared with 更多 and 設定 above. */
+body:not([data-lite-home="on"]) #lite-workshop,
+body:not([data-lite-home="on"]) #lite-achievements { display: none !important; }
+body[data-lite-home="on"] #app #view-workshop > :not(.page-header, #lite-workshop) { display: none !important; }
+body[data-lite-home="on"] #app #view-achievements > :not(.page-header, #lite-achievements) { display: none !important; }
+body[data-lite-home="on"] #app :is(#view-workshop > #lite-workshop, #view-achievements > #lite-achievements):not([hidden]) { display: block !important; }
+body[data-lite-home="on"] #app #view-workshop > #lite-workshop.is-gift:not([hidden]) ~ #workshop-content { display: block !important; }
+body[data-lite-home="on"] #app :is(#view-workshop, #view-achievements) > .page-header--with-back { align-items: center; gap: 4px; }
+body[data-lite-home="on"] #app :is(#view-workshop, #view-achievements) .page-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  min-width: 44px;
+  height: auto;
+  min-height: 48px;
+  margin: 0 0 0 -4px;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--lh-ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+/* The target's name after 「‹」, like the other lite pages; the accessible name stays the aria-label. */
+body[data-lite-home="on"] #app :is(#view-workshop, #view-achievements) .page-back-btn[data-goto="partner"]::after { content: "夥伴"; }
+body[data-lite-home="on"] #app :is(#view-workshop, #view-achievements) .page-back-btn[data-goto="more"]::after { content: "更多"; }
+body[data-lite-home="on"] :is(#lite-workshop, #lite-achievements) [hidden] { display: none !important; }
+body[data-lite-home="on"] :is(#lite-workshop, #lite-achievements) button { font: inherit; color: inherit; letter-spacing: normal; cursor: pointer; }
+body[data-lite-home="on"] :is(#lite-workshop, #lite-achievements) button:disabled { cursor: default; }
+body[data-lite-home="on"] :is(#lite-workshop, #lite-achievements) :focus-visible { outline: 2px solid var(--lh-accent); outline-offset: 2px; border-radius: 8px; }
+body[data-lite-home="on"] :is(#lite-workshop .lw-tabs, #lite-achievements .la-filters) { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; }
+body[data-lite-home="on"] :is(#lite-workshop .lw-tab, #lite-achievements .la-filter) {
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--lh-line);
+  border-radius: 999px;
+  background: none;
+  color: var(--lh-mute);
+}
+body[data-lite-home="on"] :is(#lite-workshop .lw-tab, #lite-achievements .la-filter)[aria-pressed="true"] { border-color: var(--lh-ink); background: var(--lh-surface); color: var(--lh-ink); font-weight: 700; }
+body[data-lite-home="on"] :is(#lite-workshop .lw-list, #lite-achievements .la-list) { margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--lh-line); }
+body[data-lite-home="on"] :is(#lite-workshop .lw-row, #lite-achievements .la-row) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--lh-line);
+}
+body[data-lite-home="on"] :is(#lite-workshop .lw-text, #lite-achievements .la-text) { display: grid; flex: 1; min-width: 0; }
+body[data-lite-home="on"] :is(#lite-workshop .lw-name, #lite-achievements .la-name) { color: var(--lh-ink); font-size: 1.0625rem; overflow-wrap: anywhere; }
+body[data-lite-home="on"] :is(#lite-workshop .lw-meta, #lite-achievements .la-meta) { color: var(--lh-mute); font-size: 0.875rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+body[data-lite-home="on"] :is(#lite-workshop .lw-empty, #lite-achievements .la-empty) { padding: 16px 0; color: var(--lh-mute); }
+body[data-lite-home="on"] :is(#lite-workshop .lw-craft, #lite-achievements .la-claim) {
+  flex: none;
+  min-width: 72px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lh-accent);
+  color: var(--lh-accent-ink);
+  font-weight: 700;
+}
+body[data-lite-home="on"] :is(#lite-workshop .lw-craft, #lite-achievements .la-claim):disabled { background: var(--lh-surface); color: var(--lh-mute); }
+body[data-lite-home="on"] #lite-achievements .la-claim-all:empty { display: none; }
+body[data-lite-home="on"] #lite-achievements .la-claim-all { margin: 12px 0 0; }
+body[data-lite-home="on"] #lite-achievements .la-claim-all .reward-claim-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--lh-accent);
+  border-radius: 999px;
+  background: none;
+  box-shadow: none;
+  color: var(--lh-ink);
+  font-weight: 700;
+}
+body[data-lite-home="on"] #lite-achievements .la-claim-all .reward-claim-all:disabled { border-color: var(--lh-line); color: var(--lh-mute); }
+body[data-lite-home="on"] #lite-achievements .la-titles {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--lh-line);
+  border-bottom: 1px solid var(--lh-line);
+  background: none;
+  color: var(--lh-mute);
+  text-align: left;
+}
+/* 送禮: the old gift UI in place, on the page's own paper, without card shadows. */
+body[data-lite-home="on"] #app #view-workshop > #workshop-content { margin: 16px 0 0; padding: 0; background: none; color: var(--lh-ink); }
+body[data-lite-home="on"] #app #view-workshop #workshop-content :is(.card, .workshop-gift-item, .workshop-gift-pet) {
+  border: 1px solid var(--lh-line);
+  border-radius: 12px;
+  background: var(--lh-surface);
+  box-shadow: none;
+  color: var(--lh-ink);
+}
+body[data-lite-home="on"] #app #view-workshop #workshop-content :is(.card, .workshop-gift-item, .workshop-gift-pet)::before,
+body[data-lite-home="on"] #app #view-workshop #workshop-content :is(.card, .workshop-gift-item, .workshop-gift-pet)::after { display: none !important; }
+body[data-lite-home="on"] #app #view-workshop #workshop-content :is(.workshop-gift-item--selected, .workshop-gift-pet--selected) { border-color: var(--lh-ink); }
+body[data-lite-home="on"] #app #view-workshop #workshop-content :is(h2, p, li, summary, .section-title, .workshop-gift-item__name, .workshop-gift-pet__name) { color: inherit; text-shadow: none; }
+body[data-lite-home="on"] #app #view-workshop #workshop-content :is(.workshop-gift-item__stock, .workshop-gift-item__effect, .workshop-gift-pet__reason, .workshop-gift-pet__meta, .workshop-gift-hint, .pet-original-name) { color: var(--lh-mute); }
+body[data-lite-home="on"] #app #view-workshop #workshop-content summary { min-height: 44px; }
+body[data-lite-home="on"] #app #view-workshop #workshop-content .btn--primary { background: var(--lh-accent); border-color: var(--lh-accent); color: var(--lh-accent-ink); box-shadow: none; }
+body[data-lite-home="on"] #app #view-workshop #workshop-content .btn--primary:disabled { background: var(--lh-bg); border-color: var(--lh-line); color: var(--lh-mute); }
 
 /* ---------- Reduced motion: everything happens at once ---------- */
 @media (prefers-reduced-motion: reduce) {

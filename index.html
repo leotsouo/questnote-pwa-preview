@@ -63,7 +63,7 @@
   <link rel="stylesheet" href="src/quick-voice.css">
   <link rel="stylesheet" href="src/lite-home.css">
   <link rel="stylesheet" href="src/seniorMode.css">
-  <meta name="questnote-artifact" content="ceeb06a1cca07d1640258697f9aeb33df5f88777e35c36f9d5dfe133472b5896">
+  <meta name="questnote-artifact" content="1edbf502f68098a44fd222feee3a15eeb33f9ac215282dfedf24e64760f2d9c9">
 </head>
 <body data-theme="default">
   <div id="app-loader" class="app-loader">
@@ -394,6 +394,15 @@
 
     <!-- 探險頁 -->
     <main id="view-expedition" class="view">
+      <section id="lite-expedition" class="le" aria-label="探險" hidden>
+        <button type="button" class="le-back" data-le-action="back" aria-label="返回夥伴"><span aria-hidden="true">‹</span> 夥伴</button>
+        <h1 class="le-title">探險</h1>
+        <p class="le-energy" data-le="energy"></p>
+        <div data-le="team"></div>
+        <ul class="le-areas" data-le="areas" aria-label="探險地區"></ul>
+        <button type="button" class="le-row" data-le="more" data-le-action="more" data-le-focus="more" aria-expanded="false" aria-controls="expedition-camp exploration-panel expedition-archive"><span class="le-row-name">更多探險</span><span class="le-chevron" aria-hidden="true">⌄</span></button>
+        <p class="lh-sr" data-le="live" aria-live="polite"></p>
+      </section>
       <header class="page-header">
         <div class="page-header__inner">
           <h1 class="page-title">探險</h1>
@@ -435,6 +444,7 @@
       </header>
 
       <section class="more-menu card" aria-label="更多功能">
+        <h2 class="more-group lite-only" data-more-group="daily">日常</h2>
         <button class="more-menu-item" data-goto="habits" type="button">
           <span class="more-menu-icon">🔄</span>
           <span class="more-menu-text">
@@ -486,6 +496,7 @@
           </span>
           <span class="more-menu-arrow">›</span>
         </button>
+        <h2 class="more-group lite-only" data-more-group="other">其他</h2>
         <button class="more-menu-item normal-only" data-goto="handbook" type="button">
           <span class="more-menu-icon">📖</span>
           <span class="more-menu-text">
@@ -730,6 +741,17 @@
           <p class="page-subtitle">冒險紀錄、獎勵與稱號</p>
         </div>
       </header>
+      <section id="lite-achievements" class="la" aria-label="成就清單" hidden>
+        <div class="la-filters" role="group" aria-label="篩選成就">
+          <button type="button" class="la-filter" data-la-filter="all" aria-pressed="true">全部</button>
+          <button type="button" class="la-filter" data-la-filter="claimable" aria-pressed="false">可領取</button>
+          <button type="button" class="la-filter" data-la-filter="done" aria-pressed="false">已完成</button>
+        </div>
+        <div class="la-claim-all" data-la="claimAll"></div>
+        <ul class="la-list" data-la="list" aria-label="成就"></ul>
+        <button type="button" class="la-titles" data-la="titles" data-la-action="titles">稱號管理</button>
+        <p class="lh-sr" data-la="live" aria-live="polite"></p>
+      </section>
 
       <section id="achievement-summary" class="achievement-summary card"></section>
       <section id="achievement-title-bar" class="achievement-title-bar card"></section>
@@ -762,6 +784,14 @@
           <p class="page-subtitle">使用探險取得的材料製作禮物，提升寵物親密度。</p>
         </div>
       </header>
+      <section id="lite-workshop" class="lw" aria-label="工坊" hidden>
+        <div class="lw-tabs" role="group" aria-label="工坊分頁">
+          <button type="button" class="lw-tab" data-lw-tab="craft" aria-pressed="true">製作</button>
+          <button type="button" class="lw-tab" data-lw-tab="gift" aria-pressed="false">送禮</button>
+        </div>
+        <ul class="lw-list" data-lw="list" aria-label="配方"></ul>
+        <p class="lh-sr" data-lw="live" aria-live="polite"></p>
+      </section>
 
       <section id="workshop-summary" class="workshop-summary card"></section>
 
@@ -998,6 +1028,13 @@
           </div>
         </div>
       </section>
+
+      <div class="ls-advanced lite-only" id="lite-settings-advanced">
+        <button type="button" class="ls-advanced-row" data-ls-action="advanced" aria-expanded="false">
+          <span class="ls-advanced-name">進階</span><span class="ls-chevron" aria-hidden="true">⌄</span>
+        </button>
+        <p class="lh-sr" data-ls="live" aria-live="polite"></p>
+      </div>
 
       <section class="card">
         <h2 class="section-title">意見與問題回報</h2>

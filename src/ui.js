@@ -208,7 +208,11 @@ import {
 import { connectTaskFormView, openTaskForm } from './ui/taskFormView.js';
 import { connectQuickVoiceView, openQuickVoice } from './ui/quickVoiceView.js';
 import { connectLiteCollectionView, liteCollectionModeChanged, renderLiteCollection } from './ui/liteCollectionView.js';
+import { connectLiteAchievementsView, renderLiteAchievements } from './ui/liteAchievementsView.js';
+import { connectLiteExpeditionView, renderLiteExpedition } from './ui/liteExpeditionView.js';
 import { connectLiteGachaView, renderLiteGacha } from './ui/liteGachaView.js';
+import { connectLiteMoreView } from './ui/liteMoreView.js';
+import { connectLiteWorkshopView, renderLiteWorkshop } from './ui/liteWorkshopView.js';
 import { connectLiteHomeView, applyLiteHomeToDocument, isLiteHomeActive, liteNotify, renderLiteHomeSetting } from './ui/liteHomeView.js';
 import {
   connectLitePartnerView, bindLitePartner, clearDailyPeek, isDailyPeekOpen, liteNavItem, openDailyPeek, renderLitePartner, syncPartnerBack,
@@ -472,11 +476,15 @@ function connectViewModules() {
   connectLiteGachaView({ handleGachaPoolSelectChange, handlePull, handleTenPull, state, switchView });
   connectCollectionView({ BOND_NEXT_UNLOCK, BOND_UNLOCK_ITEM_LABELS, bondBadgeHtml, claimAllButtonHtml, closeModal, collectionRenderGate, encounterActions, isLiteHomeActive, onRefresh, openModal, openNicknameModal, openPetFeedModal, openPetImageViewer, petDisplayName, petImageHtml, petNameBlockHtml, petOriginalName, renderLiteCollection, setText, showToast, state, switchView });
   connectLiteCollectionView({ petDisplayName, petImageHtml, renderCollectionView, state, switchView });
-  connectWorkshopView({ notifyBondUnlocks, onRefresh, petDisplayName, petImageHtml, showToast, state, switchView, trackQuest });
+  connectWorkshopView({ notifyBondUnlocks, onRefresh, petDisplayName, petImageHtml, renderLiteWorkshop, showToast, state, switchView, trackQuest });
+  connectLiteWorkshopView({ state });
   connectHabitsView({ closeModal, formatCategoryLabel, onRefresh, openModal, showToast, state });
-  connectExpeditionView({ claimAllButtonHtml, closeModal, formatDateTime, notifyBondUnlocks, onRefresh, openModal, petDisplayName, petImageHtml, petOriginalName, renderNavBadges, showToast, state, trackQuest });
+  connectExpeditionView({ claimAllButtonHtml, closeModal, formatDateTime, notifyBondUnlocks, onRefresh, openModal, petDisplayName, petImageHtml, petOriginalName, renderLiteExpedition, renderNavBadges, showToast, state, trackQuest });
+  connectLiteExpeditionView({ state, switchView });
+  connectLiteMoreView();
   connectSettingsView({ applyReduceMotionClass, applyTheme, notifyBondUnlocks, onRefresh, openConfirmModal, renderFontSizePickerState, renderLiteHomeSetting, renderThemePickerState, setText, showToast, state, switchView, uiDebugLog });
-  connectAchievementsView({ claimAllButtonHtml, closeModal, getCurrentViewName, isModalOpen, onAchievementCheck, onRefresh, openModal, renderNavBadges, showToast, state });
+  connectAchievementsView({ claimAllButtonHtml, closeModal, getCurrentViewName, isModalOpen, onAchievementCheck, onRefresh, openModal, renderLiteAchievements, renderNavBadges, showToast, state });
+  connectLiteAchievementsView({ claimAllButtonHtml, handleAchievementClaim, state });
   connectMailboxView({ claimAllButtonHtml, renderSharedUI, showToast, state, switchView });
   connectWeeklyReviewView({ state, switchView });
   connectHandbookView({ isAnyOverlayOpen, petImageHtml, state, switchView, uiDebugLog });
@@ -677,6 +685,22 @@ async function handleRewardClaimAll(kind, button) {
     renderAchievementsView();
     renderGlobalMailboxModal();
     updateMailboxEntryBadge();
+  }
+}
+
+/** One achievement's 領取獎勵 button: the old page's delegated click and the lite 「領取」 (which passes the old button). */
+async function handleAchievementClaim(claimBtn) {
+  const achId = claimBtn.dataset.id;
+  if (!achId || claimBtn.disabled) return;
+  claimBtn.disabled = true;
+  const result = await claimAchievementReward(achId);
+  if (result.success) {
+    await onRefresh({ renderMode: ['achievements', 'tasks'] });
+    showToast(`已領取：${result.achievement.name}`, 'success');
+    renderAchievementsView();
+  } else {
+    showToast(result.error || '領取失敗', 'error');
+    claimBtn.disabled = false;
   }
 }
 
@@ -1114,20 +1138,7 @@ function bindDelegatedEvents() {
     }
 
     const claimBtn = e.target.closest('[data-action="claim-achievement"]');
-    if (claimBtn) {
-      const achId = claimBtn.dataset.id;
-      if (!achId || claimBtn.disabled) return;
-      claimBtn.disabled = true;
-      const result = await claimAchievementReward(achId);
-      if (result.success) {
-        await onRefresh({ renderMode: ['achievements', 'tasks'] });
-        showToast(`已領取：${result.achievement.name}`, 'success');
-        renderAchievementsView();
-      } else {
-        showToast(result.error || '領取失敗', 'error');
-        claimBtn.disabled = false;
-      }
-    }
+    if (claimBtn) await handleAchievementClaim(claimBtn);
   }));
 
   document.getElementById('view-settings')?.addEventListener('click', trackUpdateActivity(async (e) => {

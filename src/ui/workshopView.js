@@ -24,10 +24,10 @@ import {
 import { handleAchievementCheckAfterAction } from './achievementsView.js';
 
 // Bound from src/ui.js by connectWorkshopView() so this module never imports ui.js back.
-let notifyBondUnlocks, onRefresh, petDisplayName, petImageHtml, showToast, state, switchView, trackQuest;
+let notifyBondUnlocks, onRefresh, petDisplayName, petImageHtml, renderLiteWorkshop, showToast, state, switchView, trackQuest;
 
 export function connectWorkshopView(deps) {
-  ({ notifyBondUnlocks, onRefresh, petDisplayName, petImageHtml, showToast, state, switchView, trackQuest } = deps);
+  ({ notifyBondUnlocks, onRefresh, petDisplayName, petImageHtml, renderLiteWorkshop, showToast, state, switchView, trackQuest } = deps);
 }
 
 let workshopTab = 'materials';
@@ -56,6 +56,10 @@ export function setWorkshopTab(tab) {
   workshopTab = tab;
 }
 
+export function getWorkshopTab() {
+  return workshopTab;
+}
+
 /** Forget the chosen gift pet and item; keepMessage leaves the last gift message visible. */
 export function clearWorkshopGiftSelection({ keepMessage = false } = {}) {
   selectedGiftItemId = null;
@@ -63,7 +67,13 @@ export function clearWorkshopGiftSelection({ keepMessage = false } = {}) {
   if (!keepMessage) workshopGiftMessage = '';
 }
 
+/** The old page first (its early returns stay as they were), then the lite page when it is connected. */
 export function renderWorkshopView() {
+  drawWorkshopView();
+  renderLiteWorkshop?.();
+}
+
+function drawWorkshopView() {
   if (!state) return;
 
   const summaryEl = document.getElementById('workshop-summary');

@@ -13,10 +13,10 @@ import { errorStateHtml, escapeHtml, emptyStateHtml } from '../uiHelpers.js';
 import { trackUpdateActivity } from '../updateActivity.js';
 
 // Bound from src/ui.js by connectAchievementsView() so this module never imports ui.js back.
-let claimAllButtonHtml, closeModal, getCurrentViewName, isModalOpen, onAchievementCheck, onRefresh, openModal, renderNavBadges, showToast, state;
+let claimAllButtonHtml, closeModal, getCurrentViewName, isModalOpen, onAchievementCheck, onRefresh, openModal, renderLiteAchievements, renderNavBadges, showToast, state;
 
 export function connectAchievementsView(deps) {
-  ({ claimAllButtonHtml, closeModal, getCurrentViewName, isModalOpen, onAchievementCheck, onRefresh, openModal, renderNavBadges, showToast, state } = deps);
+  ({ claimAllButtonHtml, closeModal, getCurrentViewName, isModalOpen, onAchievementCheck, onRefresh, openModal, renderLiteAchievements, renderNavBadges, showToast, state } = deps);
 }
 
 let achievementFilter = 'all';
@@ -35,7 +35,17 @@ export function setAchievementFilter(filter) {
   achievementFilter = filter;
 }
 
+export function getAchievementFilter() {
+  return achievementFilter;
+}
+
+/** The old page first (its early return stays as it was), then the lite page when it is connected. */
 export function renderAchievementsView() {
+  drawAchievementsView();
+  renderLiteAchievements?.();
+}
+
+function drawAchievementsView() {
   const summary = state.achievementSummary;
   const summaryEl = document.getElementById('achievement-summary');
   const titleBarEl = document.getElementById('achievement-title-bar');
