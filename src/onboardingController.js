@@ -11,6 +11,7 @@ import { LESSONS, LESSON_STATUS_LABELS, getLesson, getLessonStepContent, getLess
 import { isGuidedOnboardingActive, refreshGuidedOnboarding, recordGuidedOnboardingEvent,
   replayGuidedOnboarding, guidedAfterReset, pauseGuidedPageTour } from './guidedOnboardingController.js';
 import { getPetImageSrc } from './imagePreloadService.js';
+import { liteTargetSelectors } from './liteHomeCore.js';
 
 const STEP_NUMBER = { task: 1, reward: 2, summon: 3, collection: 4, expedition: 5 };
 const WELCOME_MESSAGE_ID = '2026-07-welcome-10pull';
@@ -176,7 +177,7 @@ function syncPresentationVisibility() {
   }
 }
 
-function targetForStep() {
+function plainTargetForStep() {
   const lesson = lessonContent();
   if (lesson) {
     if (currentView() !== lesson.target.view) return null;
@@ -209,6 +210,17 @@ function targetForStep() {
       || document.querySelector('#expedition-areas [data-area-id="mist_forest"]');
   }
   return null;
+}
+
+/** The lite pages hide the old controls a lesson points at; frame the matching lite element, else the lite screen. */
+function targetForStep() {
+  const found = plainTargetForStep();
+  if (!found || found.getClientRects().length > 0 || document.body.dataset.liteHome !== 'on') return found;
+  for (const selector of liteTargetSelectors(lessonContent()?.selector, currentView())) {
+    const lite = document.querySelector(selector);
+    if (lite?.getClientRects().length) return lite;
+  }
+  return found;
 }
 
 function updateHighlight() {
@@ -389,7 +401,9 @@ function growthHost() {
     || document.querySelector('#modal-overlay.open #modal-body');
   const view = document.querySelector('.view.active');
   const petDetail = modal?.querySelector('.pet-detail');
-  return petDetail || modal || view?.querySelector('.identity-surface') || view;
+  // The lite pages hide the identity surface; a coach mounted inside it would be invisible.
+  const surface = view?.querySelector('.identity-surface');
+  return petDetail || modal || (document.body.dataset.liteHome === 'on' && !surface?.getClientRects().length ? view : surface || view);
 }
 
 function mountGrowthCoach(growth) {

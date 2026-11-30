@@ -1430,3 +1430,7 @@ body[data-lite-home="on"] #app #view-workshop #workshop-content .btn--primary:di
 body[data-lite-home="on"].reduce-motion #lite-home *,
 body[data-lite-home="on"].reduce-motion #lite-home *::before,
 body[data-lite-home="on"].reduce-motion #lite-home *::after { animation: none !important; transition: none !important; }
+
+/* The lesson coach mounts inside the active view; the rules above that hide the old children must not hide it.
+   The id is repeated to outrank their three-id selectors. */
+body[data-lite-home="on"] #app .view > #onboarding-root#onboarding-root#onboarding-root:not([hidden]) { display: block !important; }

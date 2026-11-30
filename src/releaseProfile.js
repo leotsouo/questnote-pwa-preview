@@ -2,8 +2,8 @@
 export const RELEASE_PROFILE = {
   "schemaVersion": 1,
   "profile": "preview",
-  "artifactId": "1edbf502f68098a44fd222feee3a15eeb33f9ac215282dfedf24e64760f2d9c9",
-  "sourceCommit": "63840f4aea96023fd4e6aa197ec1daa2fe0c9c09",
+  "artifactId": "609cb11bb499104ac6bb0f44a122d38a59679c3fba89cdc15cc4b2eaeedb11ae",
+  "sourceCommit": "3071baf3403c2b98c22e1b58301a2a48e1b3cc09",
   "scopePath": "/questnote-pwa-preview/",
   "runtimeContentSchema": 1,
   "dbName": "QuestNotePreviewDB",

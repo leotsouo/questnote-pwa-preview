@@ -18,7 +18,7 @@ export function connectLiteWorkshopView(deps) {
   bindModeWatch();
 }
 
-const lwUi = { crafting: false, bound: false, watching: false, keys: new Map(), modeOn: false };
+const lwUi = { crafting: false, bound: false, watching: false, keys: new Map(), modeOn: false, origTab: null };
 const LITE_TABS = ['craft', 'gift'];
 
 const root = () => document.getElementById('lite-workshop');
@@ -111,11 +111,20 @@ function liteWorkshopModeChanged() {
   return changed;
 }
 
+/** Switched off: the old page gets back the tab it had before the lite page moved it, whichever screen is open. */
+function restoreOldTab() {
+  const tab = lwUi.origTab;
+  lwUi.origTab = null;
+  const old = tab && tab !== getWorkshopTab() ? oldTab(tab) : null;
+  if (old) handleWorkshopTabClick({ target: old });
+}
+
 /** Once, from initUI. The switch also flips from senior mode or the guided tour; redraw when that happens on the open page. */
 function bindModeWatch() {
   if (lwUi.watching || typeof MutationObserver !== 'function' || !document.body) return;
   lwUi.watching = true;
   new MutationObserver(() => {
+    if (!isLiteHomeActive()) restoreOldTab();
     if (document.getElementById('view-workshop')?.classList.contains('active') && liteWorkshopModeChanged()) renderWorkshopView();
   }).observe(document.body, { attributes: true, attributeFilter: ['data-lite-home'] });
 }
@@ -133,6 +142,10 @@ export function renderLiteWorkshop() {
   // Only while the page is open, so the old page keeps its tab when the lite page was never visited.
   const open = document.getElementById('view-workshop')?.classList.contains('active');
   const old = open && !LITE_TABS.includes(getWorkshopTab()) ? oldTab('craft') : null;
-  if (old) { handleWorkshopTabClick({ target: old }); return; }
+  if (old) {
+    lwUi.origTab ??= getWorkshopTab();
+    handleWorkshopTabClick({ target: old });
+    return;
+  }
   try { renderParts(); } catch (err) { console.warn('[QuestNote] renderLiteWorkshop', err); }
 }

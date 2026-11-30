@@ -17,7 +17,7 @@ export function connectLiteAchievementsView(deps) {
   bindModeWatch();
 }
 
-const laUi = { claiming: false, bound: false, watching: false, keys: new Map(), modeOn: false };
+const laUi = { claiming: false, bound: false, watching: false, keys: new Map(), modeOn: false, origFilter: null };
 
 const root = () => document.getElementById('lite-achievements');
 const part = (name) => root()?.querySelector(`[data-la="${name}"]`);
@@ -103,11 +103,21 @@ function liteAchievementsModeChanged() {
   return changed;
 }
 
+/** Switched off: the old page gets back the filter it had before the lite page reset it, whichever screen is open. */
+function restoreOldFilter() {
+  const filter = laUi.origFilter;
+  laUi.origFilter = null;
+  if (!filter || filter === getAchievementFilter()) return;
+  setAchievementFilter(filter);
+  renderAchievementsView();
+}
+
 /** Once, from initUI. The switch also flips from senior mode or the guided tour; redraw when that happens on the open page. */
 function bindModeWatch() {
   if (laUi.watching || typeof MutationObserver !== 'function' || !document.body) return;
   laUi.watching = true;
   new MutationObserver(() => {
+    if (!isLiteHomeActive()) restoreOldFilter();
     if (document.getElementById('view-achievements')?.classList.contains('active') && liteAchievementsModeChanged()) renderAchievementsView();
   }).observe(document.body, { attributes: true, attributeFilter: ['data-lite-home'] });
 }
@@ -124,6 +134,7 @@ export function renderLiteAchievements() {
   // The toggle has 全部 / 可領取 / 已完成 only: any other old filter (a category, 未完成) gives way to 全部 and redraws.
   const open = document.getElementById('view-achievements')?.classList.contains('active');
   if (open && !LITE_ACHIEVEMENT_FILTERS.includes(getAchievementFilter())) {
+    laUi.origFilter ??= getAchievementFilter();
     setAchievementFilter('all');
     renderAchievementsView();
     return;

@@ -300,3 +300,21 @@ export function achievementRows(items, filter = 'all') {
     });
   return [...rows.filter((row) => row.claimable), ...rows.filter((row) => !row.claimable)];
 }
+
+const LITE_VIEW_ROOTS = {
+  tasks: '#lite-home', partner: '#view-partner', collection: '#lite-collection .lc-body', gacha: '#lite-gacha',
+  expedition: '#lite-expedition', workshop: '#lite-workshop', achievements: '#lite-achievements',
+};
+
+/**
+ * Lite-page selectors to frame when a lesson's old selector points at something the lite page hides, best first.
+ * Always ends with the screen's lite container. The old 材料 tab has no lite page, so it frames the whole workshop.
+ * @param {string} oldSelector the lesson's selector for the old page
+ * @param {string} view the screen name (the part after `view-`)
+ * @returns {string[]}
+ */
+export function liteTargetSelectors(oldSelector, view) {
+  const craft = String(oldSelector ?? '').match(/\[data-action="craft-item"\]\[data-item-id="([^"]+)"\]/);
+  const own = craft ? [`#lite-workshop [data-lw-craft="${craft[1]}"]`] : [];
+  return LITE_VIEW_ROOTS[view] ? [...own, LITE_VIEW_ROOTS[view]] : own;
+}

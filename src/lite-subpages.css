@@ -1,0 +1,305 @@
+/*
+ * Lite sub pages (spec: docs/lite-followup-spec.md B) — 「燈下的一頁」 for the screens the lite pages leave in the old look:
+ * dispatch window, expedition report, 冒險手冊, 每週回顧, 信箱, 使用教學, 意見與問題回報, 分享, 習慣 and the shared modal.
+ * Looks only: same markup, same words, same flow. Colors are the --lh-* variables from lite-home.css; no new color codes.
+ * No cards, borders, shadows or gradients: type size, weight, space and hairlines group things. The accent marks the one
+ * action that can be pressed now and what is switched on. Decorative emoji icons (.qn-inline-icon) are hidden; pet art,
+ * area art and item art stay. Every selector starts with body[data-lite-home="on"], so with the switch off nothing changes.
+ */
+
+/* ---------- Pages ---------- */
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits).active {
+  --lh-pad: 20px;
+  --lh-font: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  position: relative;
+  min-width: 0;
+  padding: 12px var(--lh-pad) calc(var(--nav-height) + var(--safe-bottom) + 24px);
+  animation: none;
+  color: var(--lh-ink);
+  font-family: var(--lh-font);
+  line-height: 1.5;
+  text-align: left;
+  color-scheme: dark;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+body[data-lite-home="on"]:is([data-theme="sweet"], [data-theme="twilight"]) #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits).active { color-scheme: light; }
+body[data-lite-home="on"] :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits)::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--lh-bg);
+}
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) > .page-header {
+  min-height: 0;
+  margin: 0 0 8px;
+  padding: 0;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) .page-back-btn {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0 0 0 -12px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--lh-ink);
+}
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) .page-title { color: var(--lh-ink); font-size: 1.875rem; font-weight: 700; line-height: 1.2; text-shadow: none; }
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) .page-subtitle { color: var(--lh-mute); font-size: 0.9375rem; text-shadow: none; }
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :focus-visible { outline: 2px solid var(--lh-accent); outline-offset: 2px; }
+
+/* The groups: no box, a hairline under each one. */
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(
+  .card, .guided-feature-hint, .guide-growth, .guide-quick-help, .guide-chapter, .share-invitation, .share-link, .feedback-diagnostics,
+  .habit-stat-card, .habit-card, .habit-done-banner, .habit-section,
+  .handbook-summary, .handbook-goals, .handbook-section, .handbook-goal, .handbook-stat, .handbook-area, .handbook-pet,
+  .weekly-review__section, .weekly-review__summary, .weekly-review__senior, .weekly-review__habit, .weekly-review__stat) {
+  background: none;
+  background-image: none;
+  border: 0;
+  border-bottom: 1px solid var(--lh-line);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--lh-ink);
+  text-shadow: none;
+}
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(.card, .guided-feature-hint, .guide-growth, .guide-quick-help, .guide-chapter, .habit-section, .handbook-summary, .handbook-goals, .handbook-section, .weekly-review__section, .weekly-review__summary)::before,
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(.card, .handbook-section, .guide-chapter)::after { display: none !important; }
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(.card, .guide-growth, .guide-quick-help, .habit-section, .handbook-section, .handbook-goals, .handbook-summary, .weekly-review__section, .weekly-review__summary) { margin: 0; padding: 20px 0; }
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(.habit-card, .handbook-goal, .handbook-area, .weekly-review__habit, .guide-chapter, .share-link) { margin: 0; padding: 12px 0; }
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(.handbook-goals__list, .habit-list) > :last-child { border-bottom: 0; }
+
+/* Words: ink for names and numbers, mute for the rest. */
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(h2, h3, strong, b, summary, .section-title, .habit-card__name, .handbook-goal__name, .handbook-stat__value, .handbook-section__title, .weekly-review__big) { color: var(--lh-ink); text-shadow: none; }
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(h2, .section-title, .handbook-section__title, .handbook-goals__title, .habit-section__title) { font-size: 1.0625rem; font-weight: 700; }
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(
+  small, label, .feedback-note, .feedback-draft-status, .settings-section-note, .share-install__note, .guided-note, .guide-overview__eyebrow, .growth-eyebrow, .growth-safety-note,
+  .habit-card__desc, .habit-card__meta, .habit-card__status, .habit-section__hint, .habit-stat-card__label, .section-count,
+  .handbook-stat__label, .handbook-goal__hint, .handbook-goal__meta, .handbook-goal__count, .handbook-row__label, .handbook-area__pct, .handbook-pet__role, .handbook-pet__bond, .handbook-empty, .handbook-loading,
+  .weekly-review__range, .weekly-review__message, .weekly-review__habit-note, .weekly-review__habit-count, .weekly-review__empty, .weekly-review__more, .pet-original-name) { color: var(--lh-mute); text-shadow: none; }
+
+/* Emoji that only decorate; pet, area and item pictures stay. */
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(.qn-inline-icon, .handbook-stat__icon, .handbook-goal__icon, .growth-chapter-icon, .habit-card__streak-glow) { display: none !important; }
+
+/* Small marks (badges, chips): plain words, not pills. */
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(.badge, .handbook-chip, .handbook-rarity-chip, .handbook-chip--info) {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--lh-mute);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review) :is(.handbook-chip--claimable) { color: var(--lh-accent); font-weight: 600; }
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(.handbook-progress, .handbook-progress__fill) { box-shadow: none; background-image: none; }
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) .handbook-progress { background: var(--lh-line); }
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) .handbook-progress__fill { background: var(--lh-ink); }
+
+/* Buttons: quiet by default (a hairline and ink), the accent only on the primary action. */
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(.btn, button, summary, .share-link, .segmented-control__btn, .habit-archived-toggle) {
+  min-height: 44px;
+  box-shadow: none;
+  text-shadow: none;
+}
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(.btn, .segmented-control__btn):not(.btn--primary) {
+  background: none;
+  background-image: none;
+  border: 1px solid var(--lh-line);
+  border-radius: 12px;
+  color: var(--lh-ink);
+}
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) .segmented-control { background: none; border: 0; box-shadow: none; gap: 8px; }
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) .segmented-control__btn.active { border-color: var(--lh-accent); color: var(--lh-accent); font-weight: 600; }
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) .btn--primary {
+  background: var(--lh-accent);
+  background-image: none;
+  border: 1px solid var(--lh-accent);
+  border-radius: 12px;
+  color: var(--lh-accent-ink);
+}
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) :is(.btn--primary, .btn):disabled { background: none; border-color: var(--lh-line); color: var(--lh-mute); opacity: 1; }
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) a { color: var(--lh-ink); text-decoration: underline; }
+body[data-lite-home="on"] #app #view-habits .fab {
+  background: var(--lh-accent);
+  background-image: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--lh-accent-ink);
+}
+
+/* The feedback form: fields read as fields (a hairline box, a clear ring on focus). */
+body[data-lite-home="on"] #app #view-feedback :is(input:not([type="checkbox"]), select, textarea) {
+  min-height: 44px;
+  padding: 10px 12px;
+  background: var(--lh-bg);
+  border: 1px solid var(--lh-ring);
+  border-radius: 8px;
+  box-shadow: none;
+  color: var(--lh-ink);
+  font: inherit;
+}
+body[data-lite-home="on"] #app #view-feedback :is(input, select, textarea)::placeholder { color: var(--lh-mute); opacity: 1; }
+body[data-lite-home="on"] #app #view-feedback :is(input:not([type="checkbox"]), select, textarea):focus-visible { border-color: var(--lh-accent); outline: 2px solid var(--lh-accent); outline-offset: 0; }
+body[data-lite-home="on"] #app #view-feedback input[type="checkbox"] { accent-color: var(--lh-accent); }
+body[data-lite-home="on"] #app #view-feedback .feedback-check { min-height: 44px; }
+body[data-lite-home="on"] #app #view-feedback .feedback-diagnostics { padding: 12px; border: 1px solid var(--lh-line); overflow-x: auto; max-width: 100%; }
+body[data-lite-home="on"] #app #view-feedback label { color: var(--lh-ink); }
+
+/* The guide's start steps and the habit form read as plain lists. */
+body[data-lite-home="on"] #app #view-guide .guide-steps li { background: none; border: 0; box-shadow: none; }
+body[data-lite-home="on"] #app #view-guide details { border: 0; background: none; box-shadow: none; }
+body[data-lite-home="on"] #app #view-share .share-invitation { padding: 12px 0; }
+
+/* ---------- Windows: dispatch, report, mailbox, shared modal, confirm ---------- */
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-modal__backdrop, .global-mailbox-modal__backdrop),
+body[data-lite-home="on"][data-theme] #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) {
+  background: color-mix(in srgb, var(--lh-bg) 72%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-modal__content, .global-mailbox-modal__sheet, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .modal) {
+  background: var(--lh-bg);
+  background-image: none;
+  border: 0;
+  border-top: 1px solid var(--lh-line);
+  box-shadow: none;
+  color: var(--lh-ink);
+  color-scheme: dark;
+  font-family: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+}
+body[data-lite-home="on"][data-theme="sweet"] :is(.expedition-dispatch-modal__content, .global-mailbox-modal__sheet, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .modal),
+body[data-lite-home="on"][data-theme="twilight"] :is(.expedition-dispatch-modal__content, .global-mailbox-modal__sheet, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .modal) { color-scheme: light; }
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-modal__content, .global-mailbox-modal__sheet, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .modal)::before,
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-modal__content, .global-mailbox-modal__sheet, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .modal)::after { display: none !important; }
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-modal__content, .global-mailbox-modal__sheet, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .modal) :focus-visible { outline: 2px solid var(--lh-accent); outline-offset: 2px; }
+
+/* Headers and titles. */
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-modal__header, .global-mailbox-modal__header, .mailbox-detail__head, .expedition-dispatch-modal__footer) { background: none; background-image: none; box-shadow: none; }
+body[data-lite-home="on"][data-theme] .expedition-dispatch-modal__footer { border-top: 1px solid var(--lh-line); }
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-modal__title, .global-mailbox-modal__title, .modal-title, .mailbox-detail__title) { color: var(--lh-ink); font-size: 1.25rem; font-weight: 700; text-shadow: none; }
+body[data-lite-home="on"][data-theme] #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) :is(.modal-title, .expedition-reward-modal__title) { border: 0; padding: 0; background: none; }
+body[data-lite-home="on"][data-theme] :is(.global-mailbox-modal__unread, .expedition-dispatch-area__desc, .expedition-dispatch-area__meta, .expedition-dispatch-area__explore, .expedition-dispatch-modal__pet-title, .expedition-dispatch-modal__pet-note, .expedition-dispatch-empty, .expedition-pet-option__original, .expedition-objective span, .mailbox-claim-actions__hint, .mailbox-empty__desc, .mailbox-list-item__meta, .mailbox-list-item__date, .mailbox-detail__meta, .mailbox-detail__date, .mailbox-detail__claim-note, .confirm-modal__text, .expedition-reward-modal__workshop-hint, .expedition-bonus, .expedition-bonus-detail, .pet-original-name) { color: var(--lh-mute); text-shadow: none; }
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-area__name, .expedition-pet-option__name, .mailbox-list-item__title, .mailbox-empty__title, .expedition-reward-modal__pet-name, .expedition-report-event, .expedition-reward-value, .expedition-dispatch-modal__preview) { color: var(--lh-ink); text-shadow: none; }
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-area__meta-item.is-low) { color: var(--lh-ink); font-weight: 700; }
+
+/* Close, refresh and the like: quiet 44px targets. */
+body[data-lite-home="on"][data-theme] :is(.modal-close, .expedition-dispatch-modal__close, .global-mailbox-modal__icon-btn) {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  background: none;
+  background-image: none;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+  color: var(--lh-ink);
+}
+
+/* Groups inside the windows: hairlines instead of boxes. */
+body[data-lite-home="on"][data-theme] :is(
+  .expedition-dispatch-modal__area-summary, .expedition-objective, .expedition-pet-option, .expedition-recommendation, .expedition-dispatch-modal__preview, .expedition-specialty-help,
+  .mailbox-list-item__btn, .mailbox-detail, .mailbox-reward-preview, .mailbox-empty,
+  #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .expedition-reward-item, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .confirm-modal) {
+  background: none;
+  background-image: none;
+  border: 0;
+  border-bottom: 1px solid var(--lh-line);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--lh-ink);
+}
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-modal__area-summary, .expedition-objective, .expedition-pet-option, .mailbox-list-item__btn) { padding: 12px 0; }
+body[data-lite-home="on"][data-theme] :is(.expedition-objective, .expedition-pet-option).is-selected { border-left: 3px solid var(--lh-accent); padding-left: 12px; }
+body[data-lite-home="on"][data-theme] .expedition-pet-option__check { color: var(--lh-accent); }
+body[data-lite-home="on"][data-theme] :is(.expedition-objective, .expedition-pet-option, .expedition-dispatch-modal__area-summary) :is(span, strong, small) { text-shadow: none; }
+body[data-lite-home="on"][data-theme] #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .expedition-reward-item { padding: 8px 0; }
+body[data-lite-home="on"][data-theme] #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .expedition-reward-list { list-style: none; margin: 0; padding: 0; }
+body[data-lite-home="on"][data-theme] #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .confirm-modal { border-bottom: 0; }
+body[data-lite-home="on"][data-theme] .mailbox-list-item__btn { min-height: 56px; }
+body[data-lite-home="on"][data-theme] .mailbox-list-item.is-unread .mailbox-list-item__btn,
+body[data-lite-home="on"][data-theme] .mailbox-list-item.is-claimable .mailbox-list-item__btn { border-color: var(--lh-line); }
+
+/* Emoji that only decorate. */
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-modal__content, .global-mailbox-modal__sheet, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal))) :is(.qn-inline-icon, .mailbox-list-item__icon, .mailbox-list-item__gift, .mailbox-detail__icon, .mailbox-empty__icon, .confirm-modal__icon) { display: none !important; }
+
+/* Tags and chips: words. The only accent is 可領取 and the unread dot's state. */
+body[data-lite-home="on"][data-theme] :is(.mailbox-type-chip, .mailbox-claim-chip, .expedition-reward-chip, .expedition-pet-option__bond, .expedition-pet-option__liberated, .expedition-pet-option__busy, .expedition-pet-option__companion, .expedition-pet-option__recommended, .expedition-pet-option__specialty, .expedition-dispatch-modal__content .badge) {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--lh-mute);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+body[data-lite-home="on"][data-theme] .mailbox-claim-chip--claimable { color: var(--lh-accent); font-weight: 600; }
+body[data-lite-home="on"][data-theme] .mailbox-list-item__unread-dot { background: var(--lh-ink); box-shadow: none; }
+body[data-lite-home="on"][data-theme] .mailbox-filter-chip {
+  min-height: 44px;
+  background: none;
+  border: 1px solid var(--lh-line);
+  box-shadow: none;
+  color: var(--lh-ink);
+}
+body[data-lite-home="on"][data-theme] .mailbox-filter-chip.is-active { border-color: var(--lh-accent); color: var(--lh-accent); font-weight: 600; }
+
+/* Buttons in the windows. */
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-modal__content, .global-mailbox-modal__sheet, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal))) summary { display: flex; align-items: center; min-height: 44px; }
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-modal__content, .global-mailbox-modal__sheet, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal))) :is(.btn, .expedition-dispatch-cancel-button, .expedition-dispatch-confirm-button, .mailbox-detail__claim-btn, .mailbox-detail__action-btn, .mailbox-detail__back, [data-claim-all]) {
+  min-height: 44px;
+  background: none;
+  background-image: none;
+  border: 1px solid var(--lh-line);
+  border-radius: 12px;
+  box-shadow: none;
+  color: var(--lh-ink);
+  text-shadow: none;
+}
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-modal__content, .global-mailbox-modal__sheet, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal))) :is(.btn--primary, .expedition-dispatch-confirm-button, .mailbox-detail__claim-btn, [data-claim-all]):not(:disabled) {
+  background: var(--lh-accent);
+  border-color: var(--lh-accent);
+  color: var(--lh-accent-ink);
+}
+body[data-lite-home="on"][data-theme] :is(.expedition-dispatch-modal__content, .global-mailbox-modal__sheet, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal))) :is(.btn--primary, .expedition-dispatch-confirm-button, .mailbox-detail__claim-btn, [data-claim-all]):disabled { background: none; border-color: var(--lh-line); color: var(--lh-mute); opacity: 1; }
+body[data-lite-home="on"][data-theme] #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .btn--danger { background: none; border-color: var(--lh-ink); color: var(--lh-ink); border-width: 2px; font-weight: 700; }
+body[data-lite-home="on"][data-theme] #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .confirm-modal__actions .btn--ghost { border-color: transparent; }
+body[data-lite-home="on"][data-theme] #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) :is(.confirm-modal__actions .btn, #expedition-reward-close) { min-height: 48px; }
+body[data-lite-home="on"][data-theme] #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .confirm-modal { text-align: left; }
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-lite-home="on"] :is(.expedition-dispatch-modal__content, .modal, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)), .global-mailbox-modal__sheet, .expedition-reward-modal--animate, .expedition-reward-modal--animate *) { animation: none !important; transition: none !important; }
+}
+body[data-lite-home="on"].reduce-motion :is(.expedition-dispatch-modal__content, .modal, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)), .global-mailbox-modal__sheet, .expedition-reward-modal--animate, .expedition-reward-modal--animate *) { animation: none !important; transition: none !important; }
+
+/* Touch-ups found on the screenshots. */
+body[data-lite-home="on"][data-theme] :is(.expedition-objective, .expedition-pet-option).is-selected:not(:focus-visible) { outline: 0; }
+body[data-lite-home="on"][data-theme] .mailbox-list-item__btn { grid-template-columns: 1fr auto; }
+body[data-lite-home="on"] #app :is(#view-handbook, #view-weekly-review, #view-guide, #view-feedback, #view-share, #view-habits) .page-back-btn { font-size: 1.75rem; line-height: 1; }
+body[data-lite-home="on"] #app #view-handbook :is(.handbook-section__header, .handbook-section__body, .handbook-section__summary) { padding-left: 0; padding-right: 0; background: none; border: 0; box-shadow: none; }
+body[data-lite-home="on"][data-theme] #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) :is(.modal-body, .expedition-reward-modal, .expedition-reward-modal__pet, .expedition-reward-list) { background: none; background-image: none; border: 0; box-shadow: none; }
+body[data-lite-home="on"][data-theme] #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) .modal-close { background: none; background-image: none; border: 0; box-shadow: none; color: var(--lh-ink); }
+body[data-lite-home="on"][data-theme] #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal)) :is(.expedition-reward-item, .expedition-reward-item *) { color: var(--lh-ink); text-shadow: none; }
+body[data-lite-home="on"] #app :is(#view-guide, #view-habits, #view-weekly-review) :is(.growth-safety-note, .growth-outcome, .growth-practice-note, .growth-companion, .guide-chapter__help, .guide-chapter__resume) { background: none; border: 0; border-radius: 0; box-shadow: none; padding-left: 0; color: var(--lh-mute); }
+body[data-lite-home="on"] #app #view-guide :is(.guide-chapter__status, .guide-chapter__top, .guide-chapter__top *) { color: var(--lh-mute); }
+body[data-lite-home="on"] #app #view-guide .guide-chapter .btn--primary { background: none; border-color: var(--lh-line); color: var(--lh-ink); }
+body[data-lite-home="on"] #app #view-habits :is(.habit-card__streak, .habit-stat-card__value--streak, .habit-done-banner__title, .habit-done-banner__desc) { color: var(--lh-ink); }
+body[data-lite-home="on"] #app #view-weekly-review li::before { color: var(--lh-mute); }
+
+/* The count inside 「一鍵領取」 is plain text on the accent button, not a dark dot. */
+body[data-lite-home="on"][data-theme] :is(.global-mailbox-modal__sheet, #modal-overlay:has(:is(.confirm-modal, .expedition-reward-modal))) [data-claim-all] > * { background: none; border: 0; box-shadow: none; color: inherit; }
+
+/* Step numbers and the expand arrow carry order and state: kept, in the quiet colour. */
+body[data-lite-home="on"] #app :is(#view-handbook, #view-guide) :is(.guide-step-number, .handbook-section__chevron) { background: none; border: 0; box-shadow: none; color: var(--lh-mute); }

@@ -4,8 +4,8 @@
  */
 import { RELEASE_PROFILE } from './releaseProfile.js';
 
-export const APP_VERSION = '3.24.0';
-export const CACHE_NAME = 'questnote-preview-app-1edbf502f68098a44fd222feee3a15eeb33f9ac215282dfedf24e64760f2d9c9';
+export const APP_VERSION = '3.26.0';
+export const CACHE_NAME = 'questnote-preview-app-609cb11bb499104ac6bb0f44a122d38a59679c3fba89cdc15cc4b2eaeedb11ae';
 export const PET_IMAGE_CACHE = 'questnote-preview-pet-images-v1';
 export const MAILBOX_RUNTIME_CACHE = 'questnote-preview-mailbox-runtime-v1';
 /** ISO 8601 — 每次發佈請更新 */
@@ -31,5 +31,5 @@ export function formatBuildTimeLocal() {
 }
 
 export function getServiceWorkerRegisterUrl() {
-  return './service-worker.js?artifact=1edbf502f68098a44fd222feee3a15eeb33f9ac215282dfedf24e64760f2d9c9';
+  return './service-worker.js?artifact=609cb11bb499104ac6bb0f44a122d38a59679c3fba89cdc15cc4b2eaeedb11ae';
 }
