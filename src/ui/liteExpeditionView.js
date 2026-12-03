@@ -90,6 +90,7 @@ async function claim(button) {
     await trackUpdateActivity(handleExpeditionClick)({ target: old });
   } finally {
     leUi.claiming = false;
+    button.disabled = false; // setPart skips identical markup, so a failed try would leave it disabled
     renderLiteExpedition();
   }
   // Set on the next frame so a repeat of the same text is announced again.

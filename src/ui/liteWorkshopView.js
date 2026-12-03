@@ -80,6 +80,7 @@ async function craft(button) {
     await trackUpdateActivity(handleWorkshopClick)({ target: old });
   } finally {
     lwUi.crafting = false;
+    button.disabled = false; // setPart skips identical markup, so a failed try would leave it disabled
     renderLiteWorkshop();
   }
   const again = part('list')?.querySelector(`[data-lw-craft="${CSS.escape(id)}"]:not(:disabled)`);
@@ -94,7 +95,10 @@ function onClick(event) {
   if (craftButton) { void craft(craftButton); return; }
   const tab = event.target.closest('[data-lw-tab]')?.dataset.lwTab;
   const old = tab && tab !== getWorkshopTab() ? oldTab(tab) : null;
-  if (old && !lwUi.crafting) handleWorkshopTabClick({ target: old });
+  if (old && !lwUi.crafting) {
+    lwUi.origTab ??= getWorkshopTab();
+    handleWorkshopTabClick({ target: old });
+  }
 }
 
 function bind(section) {
@@ -116,7 +120,10 @@ function restoreOldTab() {
   const tab = lwUi.origTab;
   lwUi.origTab = null;
   const old = tab && tab !== getWorkshopTab() ? oldTab(tab) : null;
-  if (old) handleWorkshopTabClick({ target: old });
+  if (!old) return;
+  handleWorkshopTabClick({ target: old });
+  // Refused while a gift is being sent; the redraw after it tries again.
+  if (getWorkshopTab() !== tab) lwUi.origTab = tab;
 }
 
 /** Once, from initUI. The switch also flips from senior mode or the guided tour; redraw when that happens on the open page. */
@@ -136,7 +143,7 @@ export function renderLiteWorkshop() {
   liteWorkshopModeChanged();
   const on = isLiteHomeActive();
   if (section.hidden === on) section.hidden = !on;
-  if (!on) return;
+  if (!on) { restoreOldTab(); return; }
   bind(section);
   // The lite page has 製作 and 送禮 only: the old 材料 tab gives way to 製作 through the old tab handler, which redraws.
   // Only while the page is open, so the old page keeps its tab when the lite page was never visited.

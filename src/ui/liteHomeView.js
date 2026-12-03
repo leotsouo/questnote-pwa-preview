@@ -78,7 +78,11 @@ export function applyLiteHomeToDocument() {
   }
   const on = isLiteHomeActive();
   if (on) document.body.dataset.liteHome = 'on';
-  else delete document.body.dataset.liteHome;
+  else {
+    delete document.body.dataset.liteHome;
+    // An editor left open would later write its old draft over edits made on the old home.
+    if (liteUi.expandedId) void queueWrite(finishEditor);
+  }
   const section = root();
   if (section) {
     section.hidden = !on;
@@ -309,7 +313,7 @@ function editorHtml(item, today) {
     <label class="lh-field"><span class="lh-label">備註</span><textarea class="lh-input" data-lh="edit-note" rows="3">${escapeHtml(liteUi.draft.note)}</textarea></label>
     <div class="lh-field"><span class="lh-label" id="lh-subs-${id}">小步驟</span>
       ${subs ? `<ul class="lh-subs" aria-labelledby="lh-subs-${id}">${subs}</ul>` : ''}
-      <input type="text" class="lh-input" data-lh="sub-add" placeholder="加一個小步驟" aria-label="加一個小步驟" enterkeyhint="done" autocomplete="off" maxlength="200">
+      <input type="text" class="lh-input" data-lh="sub-add" placeholder="加一個小步驟" aria-label="加一個小步驟" value="${escapeHtml(liteUi.draft.sub)}" enterkeyhint="done" autocomplete="off" maxlength="200">
     </div>
     <div class="lh-editor-actions">
       ${item.canDelete ? '<button type="button" class="lh-text-button lh-danger" data-lh="delete">刪除</button>' : ''}
@@ -460,6 +464,11 @@ function queueWrite(work) {
   return liteUi.commit;
 }
 
+/** 復原 shows before the completing write ends; run after it, or the busy guard drops the tap. Never call inside a link. */
+function afterWrites(work) {
+  return liteUi.commit.then(work);
+}
+
 /** Same side effects, in the same order, as the old home's toggle (src/ui.js, action === 'toggle'). */
 function toggleTask(id, row = null) {
   const tapped = findTask(id);
@@ -478,8 +487,7 @@ function toggleTask(id, row = null) {
       if (!isCompleting) clearSettle(id);
       const encounterDateBefore = state.encounterEconomy?.dailyReceipt?.date;
       if (liteUi.expandedId === id) {
-        await saveDraft();
-        closeEditor();
+        await finishEditor();
       }
       const result = await toggleTaskComplete(id);
 
@@ -493,7 +501,7 @@ function toggleTask(id, row = null) {
         const canUndo = !taskBefore.isTutorial && !isDemonFinalTask(taskBefore);
         liteStatus(completionStatusText(result, encounterGain), canUndo ? {
           actionLabel: '復原',
-          onAction: () => { clearSettle(id); return toggleTask(id); },
+          onAction: () => afterWrites(() => { clearSettle(id); return toggleTask(id); }),
         } : {});
         reactCompanion();
       } else {
@@ -542,7 +550,7 @@ function toggleHabit(id, completing, row = null) {
         settleLater(id);
         liteStatus(habitStatusText(result, encounterGain), {
           actionLabel: '復原',
-          onAction: () => { clearSettle(id); return toggleHabit(id, false); },
+          onAction: () => afterWrites(() => { clearSettle(id); return toggleHabit(id, false); }),
         });
         reactCompanion();
       });
@@ -657,6 +665,24 @@ async function saveDraft() {
   }
 }
 
+/** Saves the draft and a small step typed without Enter, then closes the editor. Runs inside a write link. */
+async function finishEditor() {
+  const id = liteUi.expandedId;
+  await saveDraft();
+  const text = liteUi.draft?.sub.trim();
+  const task = findTask(id);
+  if (text && task) {
+    try {
+      await updateTask(id, { subtasks: [...(task.subtasks || []), { text }] });
+      liteUi.draft.sub = '';
+      await onRefresh();
+    } catch (error) {
+      liteStatus(error?.message || '小步驟沒有存到，請再試一次。', { type: 'error' });
+    }
+  }
+  closeEditor();
+}
+
 function commitDraft() {
   return queueWrite(saveDraft);
 }
@@ -670,7 +696,7 @@ async function expand(id) {
   liteUi.expandedIndex = pendingIndex(id);
   liteUi.expandedId = id;
   liteUi.original = { title: task.title, date: task.plannedDate ?? null };
-  liteUi.draft = { title, note };
+  liteUi.draft = { title, note, sub: '' };
   renderLiteHome();
   focusRow(id, 'expand');
 }
@@ -680,8 +706,7 @@ async function collapse({ focus = true } = {}) {
   if (!id) return;
   const original = liteUi.original;
   const index = liteUi.expandedIndex;
-  await commitDraft();
-  closeEditor();
+  await queueWrite(finishEditor);
   renderLiteHome();
   if (focus && !focusRow(id, 'expand')) focusPendingAt(index);
   const task = findTask(id);
@@ -734,6 +759,7 @@ function addSubtask(input) {
   const text = input.value.trim();
   if (!id || !text) return Promise.resolve();
   input.value = '';
+  liteUi.draft.sub = '';
   return saveSubtasks(id, (subtasks) => [...subtasks, { text }], true);
 }
 
@@ -835,6 +861,7 @@ function onInput(event) {
     const title = target.closest('.lh-row')?.querySelector('.lh-title');
     if (title) title.textContent = target.value.trim() || liteUi.original.title;
   } else if (lh === 'edit-note' && liteUi.draft) liteUi.draft.note = target.value;
+  else if (lh === 'sub-add' && liteUi.draft) liteUi.draft.sub = target.value;
 }
 
 async function onChange(event) {

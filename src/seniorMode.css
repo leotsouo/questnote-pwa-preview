@@ -139,6 +139,9 @@ body[data-theme][data-reading-mode="senior"] #app #view-tasks > .page-header--ta
   background: var(--color-bg-main);
 }
 body[data-theme][data-reading-mode="senior"] #view-tasks .page-header__inner { display: block; }
+/* The wide back button leaves no room for an unbreakable title word; let the title drop below it. */
+body[data-reading-mode="senior"] .page-header--with-back { flex-wrap: wrap; }
+body[data-reading-mode="senior"] .page-header--with-back .page-header__inner { min-width: min-content; }
 body[data-reading-mode="senior"] .page-header__row { align-items: flex-start; gap: 12px; flex-wrap: wrap; }
 body[data-theme][data-reading-mode="senior"] #view-tasks #btn-global-mailbox {
   width: auto;

@@ -175,19 +175,29 @@ function fetchAppStyles() {
 function functionSource(text, name) {
   const match = new RegExp(`(?:^|\\n)(?:export\\s+)?(?:async\\s+)?function\\s+${name}\\b`).exec(text);
   if (!match) return '';
-  const start = match.index;
-  const open = text.indexOf('{', start);
-  if (open === -1) return '';
+  // Skip the parameter list first: a destructured parameter has braces of its own.
+  const paramsEnd = closingIndex(text, text.indexOf('(', match.index), '(', ')');
+  return text.slice(match.index, closingIndex(text, text.indexOf('{', paramsEnd), '{', '}') + 1);
+}
+
+/** Index of the bracket that closes the one at `open`; the last index of the text when it is never closed. */
+function closingIndex(text, open, opener, closer) {
   let depth = 0;
-  for (let i = open; i < text.length; i += 1) {
-    const ch = text[i];
-    if (ch === '{') depth += 1;
-    else if (ch === '}') {
+  for (let i = open; i >= 0 && i < text.length; i += 1) {
+    if (text[i] === opener) depth += 1;
+    else if (text[i] === closer) {
       depth -= 1;
-      if (depth === 0) return text.slice(start, i + 1);
+      if (depth === 0) return i;
     }
   }
-  return text.slice(start);
+  return text.length - 1;
+}
+
+/** From `anchor` (an `if` condition, an object's first property…) to the end of the brace block it opens; '' when absent. */
+function blockFrom(text, anchor) {
+  const start = text.indexOf(anchor);
+  if (start === -1) return '';
+  return text.slice(start, closingIndex(text, text.indexOf('{', start), '{', '}') + 1);
 }
 
 /** Backup logic: backupService (export/restore) and backupSchema (verified version profiles), as one text. */
@@ -521,7 +531,7 @@ async function checkRenderSystem() {
   if (/renderAll\s*\(/.test(functionSource(uiText, 'renderSharedUI'))) {
     notes.push('renderSharedUI 可能呼叫 renderAll（不應發生）');
   }
-  if (!/case\s+'more'[\s\S]{0,400}default[\s\S]{0,200}renderAll/.test(uiText)) {
+  if (!/case\s+'more':[\s\S]*\bdefault:[\s\S]*\brenderAll\(\)/.test(functionSource(uiText, 'renderView'))) {
     notes.push('renderView unknown fallback 可能缺失');
   }
 
@@ -681,7 +691,7 @@ async function checkPetImageSystem() {
   let petCacheCount = 0;
   if (typeof caches !== 'undefined') {
     try {
-      const cache = await caches.open('questnote-pet-images-v235');
+      const cache = await caches.open(PET_IMAGE_CACHE);
       const keys = await cache.keys();
       petCacheCount = keys.length;
     } catch {
@@ -877,7 +887,7 @@ async function checkGachaSync() {
   stats.push('renderSharedUI→updateGachaAffordability=ok');
 
   // 召喚頁切換時重新 render
-  if (!/viewName === 'gacha'[\s\S]{0,80}renderGachaView\s*\(/.test(uiText)) {
+  if (!/renderGachaView\s*\(/.test(blockFrom(functionSource(uiText, 'switchView'), "if (viewName === 'gacha')"))) {
     notes.push('switchView(gacha) 可能未重新 renderGachaView');
   } else {
     stats.push('switchView(gacha)→renderGachaView=ok');
@@ -939,11 +949,8 @@ async function checkSweetContrast() {
   ];
 
   for (const [label, selector, color] of requiredPairs) {
-    const idx = cssText.indexOf(selector);
-    if (idx === -1) {
-      throw new Error(`缺少 ${selector}`);
-    }
-    const block = cssText.slice(idx, idx + 400);
+    const block = blockFrom(cssText, selector);
+    if (!block) throw new Error(`缺少 ${selector}`);
     if (!block.includes(color)) {
       throw new Error(`${label} 未使用 ${color}`);
     }
@@ -951,12 +958,12 @@ async function checkSweetContrast() {
   }
 
   // 淺底白字 / 淡粉字配粉底風險檢查（限 sweet 機率與探險 modal 區塊）
-  const sweetContrastIdx = cssText.indexOf('V2.3.8 — Sweet 顯示可讀性與召喚星塵同步修正');
+  const sweetContrastIdx = cssBlockStart(cssText, 'V2.3.8');
   if (sweetContrastIdx === -1) {
     notes.push('styles.css 缺少 V2.3.8 sweet contrast 區塊標記');
   } else {
     const block = cssText.slice(sweetContrastIdx);
-    if (/\.rate-tag[\s\S]{0,120}color:\s*#FFF/i.test(block)) {
+    if (/\.rate-tag[^{}]*\{[^{}]*(?<![-\w])color:\s*#FFF(?:FFF)?\b/i.test(block)) {
       notes.push('sweet 機率區塊疑似淺底白字');
     }
     stats.push('sweet contrast 區塊=ok');
@@ -1025,7 +1032,7 @@ async function checkSummonReveal() {
   if (!svcText.includes('summon-reveal-skip') || !cssText.includes('.summon-reveal-skip')) {
     throw new Error('缺少跳過按鈕 (skip)');
   }
-  if (!/min-height:\s*44px/.test(cssText.slice(cssText.indexOf('.summon-reveal-skip'), cssText.indexOf('.summon-reveal-skip') + 400))) {
+  if (!cssRuleBlocks(cssText, '.summon-reveal-skip').some((body) => /min-height:\s*44px/.test(body))) {
     notes.push('skip button 高度可能不足 44px');
   }
   stats.push('skip button=ok');
@@ -1037,7 +1044,9 @@ async function checkSummonReveal() {
   } else {
     stats.push('overlay remove=ok');
   }
-  if (!/finally\s*\{[\s\S]{0,200}removeSummonRevealOverlay/.test(svcText)) {
+  const playRevealBody = functionSource(svcText, 'playSummonReveal');
+  // The last finally is the function's own; the earlier one belongs to the advance handler.
+  if (!blockFrom(playRevealBody.slice(playRevealBody.lastIndexOf('finally {')), 'finally {').includes('removeSummonRevealOverlay()')) {
     notes.push('playSummonReveal finally 可能未移除 overlay');
   }
 
@@ -1056,22 +1065,22 @@ async function checkSummonReveal() {
     throw new Error('設定頁缺少 dev-reveal-tests 群組');
   }
   if (!uiText.includes('isAuthorLocalDevMode()')
-    || !/dev-reveal-tests['"]\)[\s\S]{0,200}hidden\s*=\s*!localDevOn/.test(uiText)) {
+    || !/(\w+)\s*=\s*document\.getElementById\(['"]dev-reveal-tests['"]\)[\s\S]*\b\1\.hidden\s*=\s*!localDevOn/
+      .test(functionSource(uiText, 'renderSettingsView'))) {
     throw new Error('dev-reveal-tests 必須以 isAuthorLocalDevMode / localDevOn 控制，不得用 ?debug 開正式環境');
   }
   if (!uiText.includes('devSection.remove()')) {
     notes.push('正式環境建議直接 remove dev-tools-section');
   }
-  if (!/btn-test-ssr-reveal[\s\S]{0,160}testSummonReveal\('SSR'\)/.test(uiText)
-    || !/btn-test-ur-reveal[\s\S]{0,160}testSummonReveal\('UR'\)/.test(uiText)) {
+  if (!/btn-test-ssr-reveal[^;]*testSummonReveal\('SSR'\)/.test(uiText)
+    || !/btn-test-ur-reveal[^;]*testSummonReveal\('UR'\)/.test(uiText)) {
     throw new Error('演出測試按鈕未綁定 testSummonReveal');
   }
   stats.push('設定頁演出測試按鈕受 localhost 控制=ok');
 
   // 7. 測試按鈕不呼叫正式抽卡 / 寫入資料 function
-  const testFnIdx = uiText.indexOf('async function testSummonReveal');
-  if (testFnIdx === -1) throw new Error('缺少 testSummonReveal');
-  const testFnBlock = uiText.slice(testFnIdx, testFnIdx + 600);
+  const testFnBlock = functionSource(uiText, 'testSummonReveal');
+  if (!testFnBlock) throw new Error('缺少 testSummonReveal');
   const forbidden = ['pullOnce', 'performTenPull', 'addPetToCollection', 'addFragments', 'updateGachaStats', 'spendStardust'];
   for (const fn of forbidden) {
     if (testFnBlock.includes(fn)) {
@@ -1091,10 +1100,15 @@ async function checkSummonReveal() {
   stats.push('reduce motion=ok');
 
   // 9. 單抽 / 十連整合
-  if (!/shouldPlayReveal\(result\.rarity\)[\s\S]{0,200}playSummonReveal/.test(uiText)) {
+  // Both draws go through playPostPullPresentation: the SSR+ queue, then the single best reveal as fallback.
+  const presentationBody = functionSource(uiText, 'playPostPullPresentation');
+  const revealWired = presentationBody.includes('playSsrPlusRevealQueue(')
+    && /playSummonReveal\(/.test(blockFrom(presentationBody, 'if (shouldPlayReveal('));
+  if (!revealWired || !functionSource(uiText, 'handlePull').includes('playPostPullPresentation(')) {
     notes.push('單抽演出整合可能缺失');
   }
-  if (!/getHighestRarity\(result\.results\)[\s\S]{0,300}playSummonReveal/.test(uiText)) {
+  if (!revealWired || !presentationBody.includes('getHighestRarity(')
+    || !functionSource(uiText, 'handleTenPull').includes('playPostPullPresentation(')) {
     notes.push('十連演出整合可能缺失');
   }
 
@@ -1241,9 +1255,8 @@ async function checkQuestContrast() {
   ];
 
   for (const [label, selector, color] of requiredPairs) {
-    const idx = cssText.indexOf(selector);
-    if (idx === -1) throw new Error(`缺少 ${selector}`);
-    const block = cssText.slice(idx, idx + 220);
+    const block = blockFrom(cssText, selector);
+    if (!block) throw new Error(`缺少 ${selector}`);
     if (!block.includes(color)) throw new Error(`${label} 未使用 ${color}`);
     stats.push(`${label}=ok`);
   }
@@ -1305,38 +1318,38 @@ async function checkQuestPanelVisual() {
   stats.push('quest-panel 新結構 class=ok');
 
   // 區塊定位輔助
-  const slice = (selector, len = 260) => {
-    const idx = cssText.indexOf(selector);
-    if (idx === -1) throw new Error(`缺少 ${selector}`);
-    return cssText.slice(idx, idx + len);
+  const slice = (selector) => {
+    const rule = blockFrom(cssText, selector);
+    if (!rule) throw new Error(`缺少 ${selector}`);
+    return rule;
   };
 
   // 2. sweet quest-panel 外層卡：漸層光暈 + 圓角 + 深色文字
-  const sweetPanel = slice('body[data-theme="sweet"] .quest-panel__inner {', 420);
+  const sweetPanel = slice('body[data-theme="sweet"] .quest-panel__inner {');
   if (!sweetPanel.includes('radial-gradient')) throw new Error('sweet quest-panel 缺少漸層光暈');
   if (!sweetPanel.includes('26px')) throw new Error('sweet quest-panel 缺少圓角 26px');
   if (!sweetPanel.includes('#3D2633')) throw new Error('sweet quest-panel 缺少深色文字 #3D2633');
   stats.push('sweet 外層卡漸層/圓角/文字=ok');
 
   // 3. sweet summary 小卡背景 / 數字強調
-  const sweetSummary = slice('body[data-theme="sweet"] .quest-panel__summary-value {', 120);
+  const sweetSummary = slice('body[data-theme="sweet"] .quest-panel__summary-value {');
   if (!sweetSummary.includes('#B83274')) throw new Error('sweet summary 數字未強調 #B83274');
   stats.push('sweet summary 數字強調=ok');
 
   // 4. sweet disabled 領取按鈕仍可辨識（深字非白字）
-  const sweetDisabled = slice('body[data-theme="sweet"] .quest-claim-button:disabled {', 160);
+  const sweetDisabled = slice('body[data-theme="sweet"] .quest-claim-button:disabled {');
   if (!sweetDisabled.includes('#616977')) throw new Error('sweet disabled 按鈕文字不可辨識');
   stats.push('sweet disabled 按鈕=ok');
 
   // 5. default quest-panel 外層卡：漸層光暈 + 圓角 + 淺色文字
-  const defaultPanel = slice('body[data-theme="default"] .quest-panel__inner {', 480);
+  const defaultPanel = slice('body[data-theme="default"] .quest-panel__inner {');
   if (!defaultPanel.includes('radial-gradient')) throw new Error('default quest-panel 缺少漸層光暈');
   if (!defaultPanel.includes('24px')) throw new Error('default quest-panel 缺少圓角 24px');
   if (!defaultPanel.includes('#F4F7FF')) throw new Error('default quest-panel 缺少文字 #F4F7FF');
   stats.push('default 外層卡漸層/圓角/文字=ok');
 
   // 6. 與每日祝福圓角一致性（daily-blessing-card 24px；quest 26/24px 屬同一區間）
-  const dbCard = slice('.daily-blessing-card {', 120);
+  const dbCard = slice('\n.daily-blessing-card {');
   if (!dbCard.includes('border-radius')) {
     notes.push('daily-blessing-card 未偵測到 border-radius，無法比對圓角一致性');
   } else {
@@ -1491,9 +1504,8 @@ async function checkBondContrast() {
   ];
 
   for (const [label, selector, color] of requiredPairs) {
-    const idx = cssText.indexOf(selector);
-    if (idx === -1) throw new Error(`缺少 ${selector}`);
-    const block = cssText.slice(idx, idx + 260);
+    const block = blockFrom(cssText, selector);
+    if (!block) throw new Error(`缺少 ${selector}`);
     if (!block.includes(color)) throw new Error(`${label} 未使用 ${color}`);
     stats.push(`${label}=ok`);
   }
@@ -1606,9 +1618,8 @@ async function checkPetImageViewerContrast() {
     ['default viewer content text', 'body[data-theme="default"] .pet-image-viewer__content {', '#F4F7FF'],
   ];
   for (const [label, selector, color] of requiredPairs) {
-    const idx = cssText.indexOf(selector);
-    if (idx === -1) throw new Error(`缺少 ${selector}`);
-    const block = cssText.slice(idx, idx + 220);
+    const block = blockFrom(cssText, selector);
+    if (!block) throw new Error(`缺少 ${selector}`);
     if (!block.includes(color)) throw new Error(`${label} 未使用 ${color}`);
     stats.push(`${label}=ok`);
   }
@@ -1675,8 +1686,7 @@ async function checkExpeditionDispatchUX() {
   stats.push('已擁有寵物=ok');
 
   // 7-9. 確認派遣時的檢查
-  const confirmIdx = uiText.indexOf('async function confirmExpeditionDispatch');
-  const confirmBody = confirmIdx === -1 ? '' : uiText.slice(confirmIdx, confirmIdx + 1400);
+  const confirmBody = functionSource(uiText, 'confirmExpeditionDispatch');
   if (!confirmBody.includes('請先選擇 1～3 隻出發寵物')) throw new Error('confirm 未檢查 petId');
   if (!confirmBody.includes('冒險能量不足')) throw new Error('confirm 未檢查冒險能量');
   if (!confirmBody.includes('目前已有探險進行中')) throw new Error('confirm 未檢查進行中探險');
@@ -1704,17 +1714,11 @@ async function checkExpeditionDispatchUX() {
   stats.push('探索度整合=ok');
 
   // 13-14. Modal 主題背景 / 文字
-  const sweetModal = (() => {
-    const i = cssText.indexOf('body[data-theme="sweet"] .expedition-dispatch-modal__content {');
-    return i === -1 ? '' : cssText.slice(i, i + 200);
-  })();
+  const sweetModal = blockFrom(cssText, 'body[data-theme="sweet"] .expedition-dispatch-modal__content {');
   if (!sweetModal.includes('#FFFFFF') || !sweetModal.includes('#3D2633')) {
     throw new Error('sweet dispatch modal 缺少明確 background / color');
   }
-  const defaultModal = (() => {
-    const i = cssText.indexOf('body[data-theme="default"] .expedition-dispatch-modal__content {');
-    return i === -1 ? '' : cssText.slice(i, i + 220);
-  })();
+  const defaultModal = blockFrom(cssText, 'body[data-theme="default"] .expedition-dispatch-modal__content {');
   if (!defaultModal.includes('#141A2E') || !defaultModal.includes('#F4F7FF')) {
     throw new Error('default dispatch modal 缺少明確 background / color');
   }
@@ -1794,7 +1798,7 @@ async function checkExplorationSystem() {
   if (!claimUpdatesExploration(uiText, await expRes.text())) {
     throw new Error('探險領獎未接入探索度更新');
   }
-  if (!/claim-expedition[\s\S]{0,600}claimExpeditionRewards/.test(uiText)) {
+  if (!blockFrom(functionSource(uiText, 'handleExpeditionClick'), "if (action === 'claim-expedition')").includes('claimExpeditionRewards(')) {
     notes.push('claim-expedition 流程可能未呼叫 claimExpeditionRewards');
   }
   if (!uiText.includes('claimExplorationMilestone')) {
@@ -1899,9 +1903,8 @@ async function checkExplorationContrast() {
   ];
 
   for (const [label, selector, color] of requiredPairs) {
-    const idx = cssText.indexOf(selector);
-    if (idx === -1) throw new Error(`缺少 ${selector}`);
-    const block = cssText.slice(idx, idx + 240);
+    const block = blockFrom(cssText, selector);
+    if (!block) throw new Error(`缺少 ${selector}`);
     if (!block.includes(color)) throw new Error(`${label} 未使用 ${color}`);
     stats.push(`${label}=ok`);
   }
@@ -1964,10 +1967,10 @@ async function checkTypographyScale() {
   stats.push('V2.7.3 typography 區塊=ok');
 
   // 區塊內定位輔助
-  const blockSlice = (selector, len = 240) => {
-    const i = block.indexOf(selector);
-    if (i === -1) throw new Error(`V2.7.3 區塊缺少 ${selector}`);
-    return block.slice(i, i + len);
+  const blockSlice = (selector) => {
+    const rule = blockFrom(block, selector);
+    if (!rule) throw new Error(`V2.7.3 區塊缺少 ${selector}`);
+    return rule;
   };
 
   // 4. 按鈕文字使用 token（不小於 0.88rem → 使用 --font-size-md=0.92rem）
@@ -1978,7 +1981,7 @@ async function checkTypographyScale() {
   stats.push('button=md');
 
   // 5. badge / chip 不小於 0.72rem（使用 0.76rem）
-  const badgeBlock = blockSlice('.badge,', 900);
+  const badgeBlock = blockSlice('.badge,');
   const badgeSizeMatch = badgeBlock.match(/font-size:\s*([0-9.]+)rem/);
   if (!badgeSizeMatch || Number(badgeSizeMatch[1]) < 0.72) {
     throw new Error('badge / chip font-size 小於 0.72rem');
@@ -2104,9 +2107,8 @@ async function checkStabilityReadabilityPolish() {
   stats.push('initUI guard=ok');
 
   // 2. 探險 timer：完成後停止 interval，不每秒 renderExpeditionView
-  const timerIdx = uiText.indexOf('function startExpeditionTimer');
-  if (timerIdx === -1) throw new Error('缺少 startExpeditionTimer');
-  const timerBody = uiText.slice(timerIdx, timerIdx + 900);
+  const timerBody = functionSource(uiText, 'startExpeditionTimer');
+  if (!timerBody) throw new Error('缺少 startExpeditionTimer');
   if (!timerBody.includes('stopExpeditionTimer()')) {
     throw new Error('探險完成後未停止 timer');
   }
@@ -2181,12 +2183,11 @@ async function checkStabilityReadabilityPolish() {
     ['.task-reward-tag', sweetBlock],
   ];
   for (const [sel, block] of tinySelectors) {
-    const i = block.indexOf(sel);
-    if (i === -1) {
+    const snippet = blockFrom(block, sel);
+    if (!snippet) {
       notes.push(`typography 區塊可能缺少 ${sel}`);
       continue;
     }
-    const snippet = block.slice(i, i + 160);
     if (/font-size:\s*(0\.625rem|0\.66rem|0\.6875rem|10px|11px)\b/.test(snippet)) {
       throw new Error(`${sel} 仍使用過小字級`);
     }
@@ -2245,9 +2246,8 @@ async function checkCompanionWheelHotfix() {
     stats.push('companion image/detail actions=split');
   }
 
-  const imageActionIdx = uiText.indexOf("action === 'companion-view-image'");
-  if (imageActionIdx === -1) throw new Error('缺少 companion-view-image 事件處理');
-  const imageActionBody = uiText.slice(imageActionIdx, imageActionIdx + 450);
+  const imageActionBody = blockFrom(uiText, "action === 'companion-view-image'");
+  if (!imageActionBody) throw new Error('缺少 companion-view-image 事件處理');
   if (!imageActionBody.includes('stopPropagation')) {
     throw new Error('companion-view-image 未 stopPropagation');
   }
@@ -2258,9 +2258,8 @@ async function checkCompanionWheelHotfix() {
     throw new Error('companion-view-image 不應同時開詳情');
   }
 
-  const detailActionIdx = uiText.indexOf("action === 'companion-view-detail'");
-  if (detailActionIdx === -1) throw new Error('缺少 companion-view-detail 事件處理');
-  const detailActionBody = uiText.slice(detailActionIdx, detailActionIdx + 450);
+  const detailActionBody = blockFrom(uiText, "action === 'companion-view-detail'");
+  if (!detailActionBody) throw new Error('缺少 companion-view-detail 事件處理');
   if (!detailActionBody.includes('openPetDetailModal')) {
     throw new Error('companion-view-detail 未呼叫 openPetDetailModal');
   }
@@ -2274,9 +2273,8 @@ async function checkCompanionWheelHotfix() {
     notes.push('companion-view-detail 可能未使用 closest 後備取得 petId');
   }
 
-  const petActionIdx = uiText.indexOf("action === 'companion-pet'");
-  if (petActionIdx === -1) throw new Error('缺少 companion-pet 事件處理');
-  const petActionBody = uiText.slice(petActionIdx, petActionIdx + 200);
+  const petActionBody = blockFrom(uiText, "action === 'companion-pet'");
+  if (!petActionBody) throw new Error('缺少 companion-pet 事件處理');
   if (!petActionBody.includes('stopPropagation')) {
     throw new Error('companion-pet 未 stopPropagation，可能誤開詳情');
   }
@@ -2328,8 +2326,8 @@ async function checkCompanionWheelHotfix() {
 
   // ── 3. 轉盤主要文字不可過大縮小 ──
   const wheelLabelSnippets = [
-    cssText.slice(cssText.indexOf('.daily-wheel-label__name'), cssText.indexOf('.daily-wheel-label__name') + 120),
-    cssText.slice(cssText.lastIndexOf('.daily-wheel-label__amount'), cssText.lastIndexOf('.daily-wheel-label__amount') + 120),
+    blockFrom(cssText, '.daily-wheel-label__name'),
+    blockFrom(cssText.slice(cssText.lastIndexOf('.daily-wheel-label__amount')), '.daily-wheel-label__amount'),
   ];
   for (const snippet of wheelLabelSnippets) {
     if (/font-size:\s*(0\.625rem|0\.6875rem|10px|11px)\b/.test(snippet)) {
@@ -2337,12 +2335,8 @@ async function checkCompanionWheelHotfix() {
     }
   }
   // 小螢幕 media 覆寫也不可回到 10px
-  const mediaIdx = cssText.indexOf('@media (max-width: 380px)');
-  if (mediaIdx !== -1) {
-    const mediaBlock = cssText.slice(mediaIdx, mediaIdx + 900);
-    if (mediaBlock.includes('.daily-wheel-label') && /font-size:\s*10px/.test(mediaBlock)) {
-      throw new Error('小螢幕轉盤標籤仍強制 10px');
-    }
+  if (/\.daily-wheel-label[^{}]*\{[^{}]*font-size:\s*10px/.test(cssText)) {
+    throw new Error('小螢幕轉盤標籤仍強制 10px');
   }
   stats.push('wheel label size=ok');
 
@@ -2425,9 +2419,10 @@ async function checkCollectionMilestones() {
     serviceText.indexOf('export const COLLECTION_MILESTONE_DEFINITIONS'),
     serviceText.indexOf('const validMilestoneIds')
   );
-  if (/collection_all[\s\S]{0,180}target:\s*56/.test(dynamicDefsText)
-    || /rarity_all_n[\s\S]{0,180}target:\s*16/.test(dynamicDefsText)
-    || /rarity_all_r[\s\S]{0,180}target:\s*12/.test(dynamicDefsText)) {
+  if (['collection_all', 'rarity_all_n', 'rarity_all_r'].some((id) => {
+    const definition = blockFrom(dynamicDefsText, `{ id: '${id}'`);
+    return !definition.includes("targetMode: 'dynamic'") || /\btarget:\s*\d/.test(definition);
+  })) {
     throw new Error('動態 target 被寫死');
   }
   stats.push(`dynamic=${pets.length}/${actualN}/${actualR}`);
@@ -2568,7 +2563,7 @@ async function checkAdventureHandbook() {
     throw new Error('index.html 缺少 handbook-content 容器');
   }
   // 返回操作：view-handbook 內需有 data-goto="more" 的返回鈕
-  if (!/id="view-handbook"[\s\S]{0,400}data-goto="more"/.test(indexText)) {
+  if (!indexText.match(/<main id="view-handbook"[\s\S]*?<\/main>/)?.[0].includes('data-goto="more"')) {
     throw new Error('冒險手冊缺少返回更多頁的操作');
   }
   // renderView 需能分派 handbook
@@ -2642,7 +2637,7 @@ async function checkAdventureHandbook() {
     throw new Error('收合區塊缺少 aria-expanded / aria-controls');
   }
   // 整條標題列可點擊（header 為 button 且帶 data-action="handbook-toggle"）
-  if (!/handbook-section__header[\s\S]{0,200}data-action="handbook-toggle"/.test(uiText)) {
+  if (!/<button class="handbook-section__header"[^<>]*data-action="handbook-toggle"/.test(uiText)) {
     throw new Error('收合標題列非整條可點擊的 button');
   }
   stats.push('收合 UI=ok');
@@ -3202,7 +3197,7 @@ async function checkMailboxDevTools() {
     throw new Error('index.html 缺少信箱測試按鈕');
   }
   // 不得只用 debug 顯示信箱測試
-  if (/isDebugMode\(\)[\s\S]{0,80}btn-dev-mailbox/.test(uiText)) {
+  if (/isDebugMode\(\)(?:[^;{}]*|[^;{}]*\{[^}]*)btn-dev-mailbox/.test(uiText)) {
     notes.push('請確認信箱測試未僅依 isDebugMode 顯示');
   }
   stats.push('local-mode=ok');

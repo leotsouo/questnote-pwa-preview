@@ -70,6 +70,7 @@ async function claim(button) {
     await trackUpdateActivity(handleAchievementClaim)(old);
   } finally {
     laUi.claiming = false;
+    button.disabled = false; // setPart skips identical markup, so a failed try would leave it disabled
     renderLiteAchievements();
   }
   const item = (state.achievementSummary?.items || []).find((entry) => entry.achievement?.id === id);
@@ -82,6 +83,7 @@ function onClick(event) {
   if (claimButton) { void claim(claimButton); return; }
   const filter = event.target.closest('[data-la-filter]')?.dataset.laFilter;
   if (filter && filter !== getAchievementFilter()) {
+    laUi.origFilter ??= getAchievementFilter();
     setAchievementFilter(filter);
     renderAchievementsView();
     return;
